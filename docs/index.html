@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scenario-miner: ask driving logs a question, check every answer</title>
+<meta name="claude:search" content="A project page for a search engine over self-driving car logs. Pick a plain-English question on the left to play a short top-down clip of the matching moment, then read how accurate the search is, how a release gate decides whether a prediction model ships, and one round of mining more training data. Clean map-style page in grey, blue and crimson, like a technical case study.">
+<meta name="description" content="Plain-English search over Argoverse 2 driving logs, a release gate for prediction models, and one measured turn of a data engine.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/overpass@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/overpass@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/public-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/public-sans@5/600.css">
+<style>
+  :root {
+    --paper: #f3f5f4;
+    --ink: #17202a;
+    --muted: #56616b;
+    --road: #e4e8ea;
+    --rule: #cdd3d7;
+    --av: #1f5fbf;
+    --match: #c2255c;
+    --amber: #e8a317;
+    --sign: "Overpass", "Arial Narrow", sans-serif;
+    --body: "Public Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  html { background: var(--paper); color: var(--ink); }
+  body { margin: 0; font: 400 17px/1.6 var(--body); }
+  a { color: var(--av); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 48px 0 28px; }
+  h1 { font: 800 clamp(40px, 6vw, 64px)/1 var(--sign); letter-spacing: -0.01em; margin: 0 0 14px; }
+  .lede { font-size: 20px; max-width: 34em; margin: 0; color: var(--ink); }
+  .lede span { color: var(--muted); }
+
+  /* the console: questions on the left, the clip on the right */
+  .console { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 0; border-top: 3px solid var(--ink);
+             border-bottom: 1px solid var(--rule); margin-bottom: 64px; }
+  .questions { list-style: none; margin: 0; padding: 0; border-right: 1px solid var(--rule); }
+  .questions li + li { border-top: 1px solid var(--rule); }
+  .questions button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; gap: 16px;
+                      width: 100%; padding: 11px 18px 11px 0; cursor: pointer; align-items: baseline; }
+  .questions button:hover .q { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .questions button[aria-pressed="true"] { background: var(--road); padding-left: 14px; box-shadow: inset 4px 0 0 var(--ink); }
+  .q { font-weight: 600; }
+  .score { font: 600 15px/1 var(--sign); color: var(--muted); white-space: nowrap; }
+  .group { font: 600 15px/1 var(--sign); color: var(--muted); padding: 18px 0 8px; }
+  .questions .wrong button[aria-pressed="true"] { box-shadow: inset 4px 0 0 var(--match); }
+
+  .viewer { padding: 18px 0 22px 24px; }
+  .viewer img { display: block; width: 100%; max-width: 440px; aspect-ratio: 1; background: #fff; border: 1px solid var(--rule); }
+  .caption { margin: 14px 0 0; font-size: 15px; color: var(--muted); max-width: 440px; }
+  .caption strong { color: var(--ink); font-weight: 600; }
+  .key { display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+  .key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+
+  section { padding: 0 0 56px; }
+  h2 { font: 800 30px/1.1 var(--sign); margin: 0 0 14px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+  p { margin: 0 0 14px; max-width: 36em; }
+  .big { font: 800 56px/1 var(--sign); display: block; margin-bottom: 4px; }
+  .big small { font-size: 22px; font-weight: 600; color: var(--muted); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  thead th { font: 600 14px/1.2 var(--sign); color: var(--muted); border-bottom: 2px solid var(--ink); }
+  td.win { font-weight: 600; }
+  .note { font-size: 14px; color: var(--muted); }
+
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 6px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  ol.steps li::before { content: counter(s); font: 800 26px/1 var(--sign); }
+  ol.steps .verdict { font: 600 14px/1 var(--sign); padding: 3px 7px; margin-left: 6px; border: 1.5px solid currentColor; white-space: nowrap; }
+  .blocked { color: var(--match); }
+  .passed { color: #2b7a3d; }
+
+  .finding { background: var(--ink); color: var(--paper); padding: 36px; display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; }
+  .finding .big { color: var(--amber); font-size: 88px; }
+  .finding p { color: #dfe4e8; max-width: 40em; }
+
+  ul.limits { margin: 0; padding-left: 20px; columns: 2; column-gap: 48px; }
+  ul.limits li { break-inside: avoid; margin-bottom: 8px; }
+
+  footer { padding: 0 24px 48px; font-size: 14px; color: var(--muted); }
+  footer .inner { border-top: 3px solid var(--ink); padding-top: 22px; }
+
+  @media (max-width: 900px) {
+    .console { grid-template-columns: 1fr; }
+    .questions { border-right: 0; }
+    .viewer { padding: 18px 0; order: -1; }
+    .cols { grid-template-columns: 1fr; gap: 24px; }
+    .finding { grid-template-columns: 1fr; gap: 8px; padding: 24px; }
+    ul.limits { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>scenario-miner</h1>
+  <p class="lede">Ask real driving logs a question in plain English and get the moments that match.
+    <span>Then use the same questions to decide if a prediction model is safe to ship, and to find it more training data where it's weakest.</span></p>
+</header>
+
+<main class="wrap">
+  <div class="console">
+    <ul class="questions" id="questions" aria-label="Questions"></ul>
+    <div class="viewer" aria-live="polite">
+      <img id="clip" alt="">
+      <p class="caption" id="caption"></p>
+      <div class="key" aria-hidden="true">
+        <span><i style="background:var(--av)"></i>self-driving car</span>
+        <span><i style="background:var(--match)"></i>what the question matched</span>
+        <span><i style="background:var(--amber)"></i>bus</span>
+        <span><i style="background:#ffe8cc"></i>crosswalk</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="cols">
+    <div>
+      <h2>How often it's right</h2>
+      <span class="big">87%<small> held out</small></span>
+      <p>Of 61 clips the search matched in scenarios its rules were never tuned on, 53 really contain the event
+        (95% CI 76&ndash;93%). Claude labeled every clip without seeing what was matched, and I re-checked 40 at random,
+        also blind: we agree on 81% (kappa 0.57). Every disagreement is written down with how it was settled.</p>
+      <p class="note">Recall isn't claimed. The labeled sample over-represents matches, so recall on it would overstate the real number.
+        0 of 38 random unmatched clips had the event, which caps misses at about 9% of unmatched clips.</p>
+    </div>
+    <div>
+      <h2>From English to a checked program</h2>
+      <p>A local 8B model (qwen3 through Ollama) writes each question as a small JSON program out of 21 blocks. The program
+        is never executed as code: a checker rejects anything malformed, out of range, or that can never match, and the model gets one retry with the reason.</p>
+      <table>
+        <thead><tr><th>24 phrasings written before any fix</th><th>precision</th><th>recall*</th><th>valid</th></tr></thead>
+        <tbody>
+          <tr><td>before the fixes</td><td>84%</td><td>80%</td><td>21/24</td></tr>
+          <tr><td>after the fixes</td><td class="win">83%</td><td class="win">92%</td><td class="win">24/24</td></tr>
+        </tbody>
+      </table>
+      <p class="note">* on the labeled sample.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ship or block</h2>
+    <div class="cols">
+      <div>
+        <p>Every model change goes through a gate that scores it on each slice (turns, lane changes, braking, pedestrians nearby)
+          defined in the same search language. A better average doesn't excuse a worse slice. Final-position error 6 s ahead,
+          1,338 val scenarios:</p>
+        <table>
+          <thead><tr><th>slice</th><th>constant velocity</th><th>lane following</th><th>learned</th></tr></thead>
+          <tbody>
+            <tr><td>all</td><td>13.25 m</td><td>12.84 m</td><td class="win">8.58 m</td></tr>
+            <tr><td>turning left</td><td>23.71</td><td>15.97</td><td class="win">12.24</td></tr>
+            <tr><td>turning right</td><td>21.17</td><td>16.21</td><td class="win">12.04</td></tr>
+            <tr><td>changing lanes</td><td>12.12</td><td class="blocked">13.68</td><td class="win">9.07</td></tr>
+            <tr><td>braking</td><td>20.50</td><td>19.60</td><td class="win">11.84</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Lane following is 33% better than constant velocity on left turns and 13% worse on lane changes, so the gate blocks it.
+          The learned model is about at the 2021 LSTM baseline in the Argoverse 2 paper, not near current models.</p>
+      </div>
+      <div>
+        <span class="big">7 of 12</span>
+        <p>That's how often the first version of the gate blocked a model trained the same way with only a different random seed.
+          It measured noise from which scenarios were picked but not noise from retraining, and retraining alone moves a slice by up to 9%.</p>
+        <span class="big">0 of 20</span>
+        <p>After the fix: the gate compares groups of 3 seeds and counts seed-to-seed spread in its interval. Control against itself,
+          5 splits, both directions, two scenario sets: never blocked. With errors added on purpose, it still blocks a 10% regression on one slice.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mining the weak spot</h2>
+    <div class="cols">
+      <ol class="steps">
+        <li><div>The gate showed the model was worst on right turns: 13.28 m, against 8.76 m overall.</div></li>
+        <li><div>Weighting the right turns it already had: right turns improved, lane changes got worse.
+          <span class="verdict blocked">blocked</span></div></li>
+        <li><div>Mining 6,245 unused logs with the same right-turn rule the gate uses: 1,389 logs, compared against 1,389 random ones, to test mined data against simply more data.
+          <span class="verdict passed">passed</span></div></li>
+        <li><div>Checked once on val, 3 seeds each: right turns 13.17 m &rarr; 12.05 m (&minus;8.5%), no slice worse.
+          <span class="verdict passed">shipped</span></div></li>
+      </ol>
+      <div>
+        <p>Each round's plan was written down before its result, including the round that failed. Model choices were made on 1,000
+          held-back training scenarios, so val was only used for the final check.</p>
+        <p class="note">One gain did not hold: braking looked 11.6% better while choosing the model and was only 2.8% better on val, inside the noise.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="finding">
+      <span class="big">1.25 m</span>
+      <p>Positions bunch up over the first and last half-second of every track: for cars at steady speed, the first and last frame cover about half the distance their
+        reported speed implies. Forecasts are scored at the last frame, so that point sits a median 1.25 m short of where the car's
+        own speed puts it (1,025 moving focal vehicles). The miss threshold is 2 m.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it doesn't do yet</h2>
+    <ul class="limits">
+      <li>One predicted path per agent. The benchmark also scores six.</li>
+      <li>The model sees no other agents, only its own past and its lane.</li>
+      <li>1,508 val scenarios, about 6% of val, so numbers don't sit next to published tables.</li>
+      <li>One person audited 40 clips. Jaywalking (60%) and pedestrian crossing (71%) are the weak questions.</li>
+      <li>No traffic-light state in this data, so "unprotected left" means a left turn with oncoming traffic present.</li>
+      <li>The LLM part was only tested with local 7&ndash;8B models.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap"><div class="inner">
+  <p>Code: <a href="https://github.com/satya764/scenario-miner">github.com/satya764/scenario-miner</a> (MIT). Closest prior work:
+    <a href="https://arxiv.org/abs/2505.20981">RefAV</a> (CVPR 2026), which mines the Argoverse 2 Sensor data with LLM-composed functions.</p>
+  <p>Clips are drawn from <a href="https://www.argoverse.org/av2.html">Argoverse 2</a> Motion Forecasting data (Wilson et al., 2021),
+    licensed CC BY-NC-SA 4.0. The clips on this page are derived from it and shared under the same license. Non-commercial.</p>
+</div></footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var data = window.DEMO || [];
+  var list = document.getElementById("questions");
+  var img = document.getElementById("clip");
+  var cap = document.getElementById("caption");
+  var buttons = [];
+
+  function score(c) {
+    var h = c.precision_held_out, a = c.precision_all;
+    if (c.id === "cyclist_near" || c.id === "bus_near") return "measured";
+    if (h[1] > 0) return h[0] + " of " + h[1] + " right";
+    return a[0] + " of " + a[1] + " right (dev)";
+  }
+
+  function show(i, fromClick) {
+    var c = data[i];
+    img.src = c.clip;
+    img.alt = (c.correct ? "Clip matched for: " : "A wrong match for: ") + c.text;
+    var when = c.start_s.toFixed(1) + "\u2013" + c.end_s.toFixed(1) + " s";
+    cap.innerHTML = c.correct
+      ? "<strong>Matched " + when + ".</strong> Also asked as \u201c" + c.paraphrases[0] + "\u201d. Scenario " + c.scenario.slice(0, 8) + "."
+      : "<strong>Wrong.</strong> The map marks this parking lot as drivable road, so pedestrians walking through it count as walking in the road. This is the most common way the jaywalking question goes wrong.";
+    buttons.forEach(function (b, j) { b.setAttribute("aria-pressed", String(j === i)); });
+    if (fromClick && window.matchMedia("(max-width: 900px)").matches) img.scrollIntoView({ block: "start" });
+  }
+
+  data.forEach(function (c, i) {
+    if (!c.correct) {
+      var g = document.createElement("li");
+      g.className = "group";
+      g.textContent = "Where it goes wrong";
+      list.appendChild(g);
+    }
+    var li = document.createElement("li");
+    if (!c.correct) li.className = "wrong";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = '<span class="q"></span><span class="score"></span>';
+    b.querySelector(".q").textContent = c.text;
+    b.querySelector(".score").textContent = c.correct ? score(c) : "a false match";
+    b.addEventListener("click", function () { show(i, true); });
+    li.appendChild(b);
+    list.appendChild(li);
+    buttons.push(b);
+  });
+  if (data.length) show(0);
+})();
+</script>
+</body>
+</html>

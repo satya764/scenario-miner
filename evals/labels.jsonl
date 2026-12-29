@@ -1,0 +1,14 @@
+{"query_id": "ego_left_turn", "scenario_id": "024bfe25-e29a-4b12-9edb-5bb727cf27a1", "answer": "no", "at": "2026-12-28T14:58:25"}
+{"query_id": "ego_left_turn", "scenario_id": "024bfe25-e29a-4b12-9edb-5bb727cf27a1", "answer": "no", "at": "2026-12-28T14:59:00"}
+{"query_id": "ped_crossing_ahead", "scenario_id": "0c1dc681-6f47-43cb-af12-1abade490d9a", "answer": "no", "at": "2026-12-28T14:59:29"}
+{"query_id": "cyclist_near", "scenario_id": "053b1526-516f-401b-b21a-8b25ab8627b3", "answer": "yes", "at": "2026-12-28T15:00:05"}
+{"query_id": "unprotected_left", "scenario_id": "0b61b267-e587-49c9-a065-2c73976e5143", "answer": "yes", "at": "2026-12-28T16:04:17"}
+{"query_id": "bus_near", "scenario_id": "03a54244-d4a4-4b8e-8cbc-4f0729fe4cb1", "answer": "no", "at": "2026-12-28T16:04:27"}
+{"query_id": "cut_in", "scenario_id": "0ce2206d-6301-4daa-85bd-3b21bbcc2fe0", "answer": "yes", "at": "2026-12-28T16:04:50"}
+{"query_id": "ego_right_turn", "scenario_id": "03a49a6a-6197-4f48-9eae-080bf2752efa", "answer": "no", "at": "2026-12-28T16:05:06"}
+{"query_id": "jaywalking", "scenario_id": "07ea3953-d689-4bf0-9a33-50c0542a787d", "answer": "no", "at": "2026-12-28T16:05:23"}
+{"query_id": "ped_crossing_ahead", "scenario_id": "0aea1b1d-297b-4a5c-ba88-21d9465b2dfb", "answer": "unsure", "at": "2026-12-28T16:05:41"}
+{"query_id": "jaywalking", "scenario_id": "0e6ff596-8cf5-443d-82b8-99b4490939b7", "answer": "unsure", "at": "2026-12-28T16:05:48"}
+{"query_id": "ego_hard_brake", "scenario_id": "0810ebe1-3053-4106-9086-72e3704d82cc", "answer": "unsure", "at": "2026-12-28T16:05:59"}
+{"query_id": "queued_behind_stopped", "scenario_id": "09d50dd3-dd30-41a4-b406-f1e04f18e873", "answer": "yes", "at": "2026-12-28T16:06:22"}
+{"query_id": "cut_in", "scenario_id": "0b3c1fbf-6f3f-4bf3-8633-ecc7f455075c", "answer": "unsure", "at": "2026-12-28T16:06:34"}

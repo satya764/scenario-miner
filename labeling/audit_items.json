@@ -1,0 +1,202 @@
+[
+ {
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "05c5e639-989a-4813-903a-42a172ab7da2"
+ },
+ {
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "079d8fce-87a3-4271-8cfe-62f18570bae6"
+ },
+ {
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0a823bc9-9721-4800-a243-ba333fd52d97"
+ },
+ {
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "02491617-bad6-4ad0-aead-e8cabc6bb48c"
+ },
+ {
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0764a2da-7d7a-47a8-a5ae-00fe9a3c4658"
+ },
+ {
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "06e329c4-7fa8-4140-b36c-aad782331dfe"
+ },
+ {
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "010cc179-827b-433c-a14d-c2b27ee9ded7"
+ },
+ {
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0d7075c6-e29d-4c6e-ad78-fc738bc6ad37"
+ },
+ {
+  "query_id": "bus_near",
+  "question": "A bus is close to the self-driving car",
+  "scenario_id": "029e1006-cff6-47cb-81de-d1c18deee079"
+ },
+ {
+  "query_id": "cyclist_near",
+  "question": "A cyclist rides close to the self-driving car",
+  "scenario_id": "0de95363-daa1-4644-96e7-567b659a02cb"
+ },
+ {
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "005f3e26-75cb-43a5-b61a-89343d490fdf"
+ },
+ {
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0b299d37-6354-4840-9886-b2607f5fa5d6"
+ },
+ {
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "06a5eed4-52cc-45a3-ad5e-a848610dbb42"
+ },
+ {
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0b3c1fbf-6f3f-4bf3-8633-ecc7f455075c"
+ },
+ {
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "04127f9a-8ef0-425f-9e8f-3d14f014ff29"
+ },
+ {
+  "query_id": "cyclist_near",
+  "question": "A cyclist rides close to the self-driving car",
+  "scenario_id": "08e40625-88f2-4724-855b-f136d73571be"
+ },
+ {
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0228c7db-252d-49ce-8caf-fb6a131261b0"
+ },
+ {
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0fdbd028-2639-4a1d-b2f8-37874a57c465"
+ },
+ {
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "09e0d496-7fc0-4952-b60c-1b49a39d8c4d"
+ },
+ {
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "096b0afc-973d-4c03-a9b9-5cf52239035d"
+ },
+ {
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "04657af7-1b29-4831-ad15-4602bf931ca8"
+ },
+ {
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0ce0f440-cc87-4fc0-bb2d-f9eb34af28fe"
+ },
+ {
+  "query_id": "bus_near",
+  "question": "A bus is close to the self-driving car",
+  "scenario_id": "0aa1ef63-59fa-49e2-b789-a6602a4d479d"
+ },
+ {
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0aa037f9-86f0-4341-995c-3748f40fd397"
+ },
+ {
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "00a0ec58-1fb9-4a2b-bfd7-f4e5da7a9eff"
+ },
+ {
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "01c4ac10-5f99-460f-bc86-fd64d704ddf8"
+ },
+ {
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0df23a54-c626-4595-8263-3483ea0c84c1"
+ },
+ {
+  "query_id": "bus_near",
+  "question": "A bus is close to the self-driving car",
+  "scenario_id": "090b4d1d-bc7f-46e6-aa6b-93e80f148d99"
+ },
+ {
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0ac784ec-4d20-433c-ae46-03de5c2b1241"
+ },
+ {
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0b89bc6e-03fb-4652-83a6-d978ac6a2216"
+ },
+ {
+  "query_id": "cyclist_near",
+  "question": "A cyclist rides close to the self-driving car",
+  "scenario_id": "0ceb4165-1ad8-4e96-9850-8fbbd1ac983e"
+ },
+ {
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "01f85d76-2704-4640-b28b-570594232599"
+ },
+ {
+  "query_id": "bus_near",
+  "question": "A bus is close to the self-driving car",
+  "scenario_id": "0679bb28-ec08-4f39-ab8f-fd6b64695e6a"
+ },
+ {
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "01f8e244-8202-4e51-9769-9f7bce6487f8"
+ },
+ {
+  "query_id": "cyclist_near",
+  "question": "A cyclist rides close to the self-driving car",
+  "scenario_id": "08619496-5572-489c-ac52-c813060633fb"
+ },
+ {
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "07d43769-11d7-40ba-bcad-867be57f4256"
+ },
+ {
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0cfea822-7fa4-45b9-8be0-044e503c8714"
+ },
+ {
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "09de7f57-55c7-4126-a81f-002ac52138d5"
+ },
+ {
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0b7c5764-9fc6-4d0a-86ba-3a3269be4cbc"
+ },
+ {
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0bce86c9-ee38-4729-b864-fd3e149de133"
+ }
+]

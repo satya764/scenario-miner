@@ -1,0 +1,41 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,learned]"
+      - run: pytest -q
+
+  evals:  # the real data: search accuracy against the hand labels, and the release gate
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # same scikit-learn as the machine that trained models/mlp.pkl, so the pickle loads unchanged
+      - run: pip install -e ".[dev]" "scikit-learn==1.10.0" s5cmd
+      - uses: actions/cache@v4
+        with:
+          path: data/val
+          key: av2-mf-val-0-v1
+      - name: Download the Argoverse 2 slice (cached after the first run)
+        run: test -d data/val || bash scripts/fetch_data.sh data/val
+      - name: Reference programs vs the final labels (Claude, audited and adjudicated)
+        run: python -m scenario_miner.evaluate data/val --min-precision 0.85 --min-recall 0.90
+      - name: Recorded LLM translations vs hand labels
+        run: python -m scenario_miner.evaluate data/val --search --runs evals/search_runs/latest.json --min-precision 0.80 --min-recall 0.75
+      - name: Release gate - learned model vs constant velocity
+        run: python -m scenario_miner.gate data/val --champion constant_velocity --candidate learned_mlp --cache /tmp/gate_cv.json
+      - name: Release gate - learned model vs lane following
+        run: python -m scenario_miner.gate data/val --champion lane_following --candidate learned_mlp --cache /tmp/gate_lf.json

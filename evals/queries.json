@@ -1,0 +1,278 @@
+[
+ {
+  "id": "ego_left_turn",
+  "text": "The self-driving car makes a left turn",
+  "paraphrases": [
+   "ego vehicle turning left",
+   "our car takes a left"
+  ],
+  "program": {
+   "block": "turning",
+   "of": {
+    "block": "objects",
+    "category": "ego"
+   },
+   "direction": "left"
+  }
+ },
+ {
+  "id": "ego_right_turn",
+  "text": "The self-driving car makes a right turn",
+  "paraphrases": [
+   "AV turns right",
+   "ego takes a right turn"
+  ],
+  "program": {
+   "block": "turning",
+   "of": {
+    "block": "objects",
+    "category": "ego"
+   },
+   "direction": "right"
+  }
+ },
+ {
+  "id": "ego_hard_brake",
+  "text": "The self-driving car brakes hard",
+  "paraphrases": [
+   "sudden hard braking by the ego car",
+   "AV slams on the brakes"
+  ],
+  "program": {
+   "block": "braking",
+   "of": {
+    "block": "objects",
+    "category": "ego"
+   },
+   "min_decel": 3.0
+  }
+ },
+ {
+  "id": "ped_crossing_ahead",
+  "text": "A pedestrian crosses in front of the self-driving car",
+  "paraphrases": [
+   "someone walks across the road ahead of the AV",
+   "pedestrian crossing the ego car's path"
+  ],
+  "program": {
+   "block": "for_at_least",
+   "seconds": 1.0,
+   "of": {
+    "block": "crossing_path",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "max_dist": 25.0
+   }
+  }
+ },
+ {
+  "id": "cut_in",
+  "text": "Another vehicle cuts in front of the self-driving car",
+  "paraphrases": [
+   "a car merges into the AV's lane right in front of it",
+   "vehicle cutting in ahead of ego"
+  ],
+  "program": {
+   "block": "cut_in",
+   "of": {
+    "block": "moving",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    }
+   },
+   "related": {
+    "block": "objects",
+    "category": "vehicle"
+   },
+   "max_dist": 25.0
+  }
+ },
+ {
+  "id": "ego_lane_change",
+  "text": "The self-driving car changes lanes",
+  "paraphrases": [
+   "AV switches lanes",
+   "ego moves over into the next lane"
+  ],
+  "program": {
+   "block": "changing_lanes",
+   "of": {
+    "block": "objects",
+    "category": "ego"
+   },
+   "direction": "any"
+  }
+ },
+ {
+  "id": "unprotected_left",
+  "text": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "paraphrases": [
+   "unprotected left turn with oncoming cars",
+   "ego turning left across oncoming traffic at a junction"
+  ],
+  "program": {
+   "block": "oncoming",
+   "of": {
+    "block": "both",
+    "a": {
+     "block": "turning",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "direction": "left"
+    },
+    "b": {
+     "block": "at_intersection",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    }
+   },
+   "related": {
+    "block": "objects",
+    "category": "vehicle"
+   },
+   "max_dist": 40.0
+  }
+ },
+ {
+  "id": "jaywalking",
+  "text": "A pedestrian walks in the road outside a crosswalk",
+  "paraphrases": [
+   "jaywalker",
+   "someone walking in traffic lanes away from any crosswalk"
+  ],
+  "program": {
+   "block": "for_at_least",
+   "seconds": 1.0,
+   "of": {
+    "block": "excluding",
+    "of": {
+     "block": "on_road",
+     "of": {
+      "block": "moving",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      }
+     },
+     "margin": 1.5
+    },
+    "remove": {
+     "block": "in_crosswalk",
+     "of": {
+      "block": "objects",
+      "category": "pedestrian"
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "queued_behind_stopped",
+  "text": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "paraphrases": [
+   "AV stuck in a queue behind a stopped car",
+   "ego stopped in traffic behind another car"
+  ],
+  "program": {
+   "block": "for_at_least",
+   "seconds": 2.0,
+   "of": {
+    "block": "in_front_of",
+    "of": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    },
+    "related": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "vehicle"
+     }
+    },
+    "max_dist": 15.0,
+    "lateral": 2.0
+   }
+  }
+ },
+ {
+  "id": "cyclist_near",
+  "text": "A cyclist comes within 5 m of the self-driving car",
+  "paraphrases": [
+   "bike rider less than 5 metres from the AV",
+   "cyclist within 5 m of ego"
+  ],
+  "program": {
+   "block": "near",
+   "of": {
+    "block": "objects",
+    "category": "ego"
+   },
+   "related": {
+    "block": "moving",
+    "of": {
+     "block": "objects",
+     "category": "cyclist"
+    }
+   },
+   "max_dist": 5.0
+  }
+ },
+ {
+  "id": "bus_near",
+  "text": "A bus comes within 10 m of the self-driving car",
+  "paraphrases": [
+   "the AV is less than 10 metres from a bus",
+   "bus within 10 m of ego"
+  ],
+  "program": {
+   "block": "near",
+   "of": {
+    "block": "objects",
+    "category": "ego"
+   },
+   "related": {
+    "block": "objects",
+    "category": "bus"
+   },
+   "max_dist": 10.0
+  }
+ },
+ {
+  "id": "ped_in_crosswalk_ahead",
+  "text": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "paraphrases": [
+   "someone on the zebra crossing ahead of the AV",
+   "pedestrian using the crosswalk ahead of ego"
+  ],
+  "program": {
+   "block": "in_front_of",
+   "of": {
+    "block": "objects",
+    "category": "ego"
+   },
+   "related": {
+    "block": "in_crosswalk",
+    "of": {
+     "block": "objects",
+     "category": "pedestrian"
+    }
+   },
+   "max_dist": 30.0,
+   "lateral": 3.0
+  }
+ }
+]

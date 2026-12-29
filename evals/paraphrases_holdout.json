@@ -1,0 +1,15 @@
+{
+ "_note": "Written 2026-12-28 before any prompt or library change made from the first LLM run. Never used while fixing; only scored after.",
+ "ego_left_turn": ["clips where we hang a left", "the autonomous vehicle turns to the left"],
+ "ego_right_turn": ["our vehicle making a right-hand turn", "AV hooks a right"],
+ "ego_hard_brake": ["the AV has to brake sharply", "emergency-style deceleration by our car"],
+ "ped_crossing_ahead": ["a person walks across in front of our car", "pedestrian passes across the AV's path ahead"],
+ "cut_in": ["someone swerves into our lane just ahead of us", "a vehicle squeezes in ahead of the AV"],
+ "ego_lane_change": ["our car merges into an adjacent lane", "the AV shifts over one lane"],
+ "unprotected_left": ["left turn at a junction with cars coming toward us", "AV turns left in an intersection facing opposing traffic"],
+ "jaywalking": ["a pedestrian crossing mid-block, not at a crosswalk", "person walking on the roadway where there is no crosswalk"],
+ "queued_behind_stopped": ["we sit still for 2+ seconds with a stopped car right ahead of us", "the AV is waiting in line behind a halted vehicle"],
+ "cyclist_near": ["a bicycle passes within 5 m of our car", "cyclist less than five metres from the AV"],
+ "bus_near": ["a bus within ten metres of the AV", "our car is under 10 m from a bus"],
+ "ped_in_crosswalk_ahead": ["someone in the crosswalk in front of us", "a pedestrian on the crossing ahead of the AV"]
+}

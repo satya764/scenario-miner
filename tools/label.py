@@ -1,0 +1,96 @@
+"""Local labelling page for the eval set. Standard library only (runs on macOS's Python 3.9).
+
+    python3 tools/label.py            # then open http://127.0.0.1:8765
+
+Each answer is appended to evals/labels.jsonl; the latest answer for a clip wins, so you can
+go back and change one. The page never shows whether the system matched a clip.
+"""
+
+import json
+import os
+import sys
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parent.parent
+LABELING = ROOT / "labeling"
+LABELS = ROOT / "evals" / "labels.jsonl"
+ITEMS = "items.json"
+PORT = 8765
+ANSWERS = {"yes", "no", "unsure"}
+
+
+def load_labels():
+    latest = {}
+    if LABELS.exists():
+        for line in LABELS.read_text().splitlines():
+            if line.strip():
+                row = json.loads(line)
+                latest[row["query_id"] + "|" + row["scenario_id"]] = row["answer"]
+    return latest
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def _send(self, code, body, ctype="application/json"):
+        data = body if isinstance(body, bytes) else body.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        path = unquote(self.path.split("?")[0])
+        if path == "/":
+            return self._send(200, (Path(__file__).parent / "label.html").read_bytes(), "text/html; charset=utf-8")
+        if path == "/api/state":
+            items = json.loads((LABELING / ITEMS).read_text())
+            return self._send(200, json.dumps({"items": items, "labels": load_labels()}))
+        if path.startswith("/clips/") and path.endswith(".gif") and "/" not in path[len("/clips/"):]:
+            f = LABELING / "clips" / path[len("/clips/"):]
+            if f.is_file():
+                return self._send(200, f.read_bytes(), "image/gif")
+        self._send(404, '{"error": "not found"}')
+
+    def do_POST(self):
+        if self.path != "/api/label":
+            return self._send(404, '{"error": "not found"}')
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            row = {"query_id": str(body["query_id"]), "scenario_id": str(body["scenario_id"]),
+                   "answer": str(body["answer"]), "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        except (ValueError, KeyError, TypeError):
+            return self._send(400, '{"error": "bad request"}')
+        if row["answer"] not in ANSWERS:
+            return self._send(400, '{"error": "answer must be yes, no or unsure"}')
+        LABELS.parent.mkdir(parents=True, exist_ok=True)
+        with LABELS.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+            f.flush()
+            os.fsync(f.fileno())  # saved before we say so
+        self._send(200, '{"saved": true}')
+
+
+def main():
+    global ITEMS, LABELS
+    if "--audit" in sys.argv:
+        # Second-opinion pass: same page, a different clip list and its own answer file.
+        ITEMS, LABELS = "audit_items.json", ROOT / "evals" / "labels_audit.jsonl"
+    if not (LABELING / ITEMS).exists():
+        sys.exit(f"labeling/{ITEMS} not found: run the script that makes it first")
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    print(f"Labelling page: http://127.0.0.1:{PORT}  (Ctrl-C to stop; answers are saved as you go)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

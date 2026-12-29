@@ -1,0 +1,14 @@
+data/
+out/
+.staging/
+labeling/clips/
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+.env
+models/exp/
+models/r2/
+models/r3/
+models/final/
+*.egg-info/
