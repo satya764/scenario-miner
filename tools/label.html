@@ -61,7 +61,7 @@
   </div>
 </main>
 <script>
-let items = [], labels = {}, i = 0, file = "evals/labels.jsonl", saving = false, shownAt = 0;
+let items = [], labels = {}, i = 0, file = "evals/labels.jsonl", saving = false, shownAt = 0, minWatch = 0.8, timer = null;
 const $ = (id) => document.getElementById(id);
 const key = (it) => it.query_id + "|" + it.scenario_id;
 
@@ -87,19 +87,32 @@ function show() {
   $("question").textContent = it.question + "?";
   $("clip").src = "/clips/" + it.scenario_id + ".gif";
   shownAt = performance.now();
+  if (minWatch > 1) {  // count down so it's clear why answers aren't taken yet
+    clearInterval(timer);
+    timer = setInterval(() => {
+      const left = Math.ceil(minWatch - (performance.now() - shownAt) / 1000);
+      $("status").textContent = left > 0 ? "Answers open in " + left + " s." : "Answer now.";
+      if (left <= 0) clearInterval(timer);
+    }, 250);
+  }
   document.querySelectorAll(".answers button").forEach((b) =>
     b.classList.toggle("current", labels[key(it)] === b.dataset.a));
 }
 
 async function answer(a) {
   // a second key press while saving, or right after the next clip appears, would answer a clip unseen
-  if (i < 0 || saving || performance.now() - shownAt < 800) return;
+  if (i < 0 || saving) return;
+  const watched = (performance.now() - shownAt) / 1000;
+  if (watched < minWatch) {
+    $("status").textContent = "Watch the whole clip first (" + Math.ceil(minWatch - watched) + " s left).";
+    return;
+  }
   saving = true;
   const it = items[i];
   $("status").textContent = "Saving…"; $("status").className = "status";
   try {
     const r = await fetch("/api/label", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query_id: it.query_id, scenario_id: it.scenario_id, answer: a }) });
+      body: JSON.stringify({ query_id: it.query_id, scenario_id: it.scenario_id, answer: a, seconds_on_clip: watched }) });
     if (!r.ok) throw new Error((await r.json()).error || r.status);
     labels[key(it)] = a;
     $("status").textContent = "Saved: " + a + ".";
@@ -124,7 +137,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 fetch("/api/state").then((r) => r.json()).then((s) => {
-  items = s.items; labels = s.labels; file = s.file; i = firstUnlabelled(0); show();
+  items = s.items; labels = s.labels; file = s.file; minWatch = s.min_watch || 0.8; i = firstUnlabelled(0); show();
 }).catch(() => { $("question").textContent = "Couldn't load the clips. Is tools/label.py running?"; });
 </script>
 </body>

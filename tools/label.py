@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LABELING = ROOT / "labeling"
 LABELS = ROOT / "evals" / "labels.jsonl"
 ITEMS = "items.json"
+MIN_WATCH = 0.8  # seconds a clip must be on screen before an answer counts
 PORT = 8765
 ANSWERS = {"yes", "no", "unsure"}
 
@@ -63,7 +64,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, (Path(__file__).parent / "label.html").read_bytes(), "text/html; charset=utf-8")
         if path == "/api/state":
             items = json.loads((LABELING / ITEMS).read_text())
-            return self._send(200, json.dumps({"items": items, "labels": load_labels(),
+            return self._send(200, json.dumps({"items": items, "labels": load_labels(), "min_watch": MIN_WATCH,
                                                "file": str(LABELS.relative_to(ROOT)) if LABELS.is_relative_to(ROOT) else str(LABELS)}))
         if path.startswith("/clips/") and path.endswith(".gif") and "/" not in path[len("/clips/"):]:
             f = LABELING / "clips" / path[len("/clips/"):]
@@ -82,6 +83,8 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
             row = {"query_id": str(body["query_id"]), "scenario_id": str(body["scenario_id"]),
                    "answer": str(body["answer"]), "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+            if "seconds_on_clip" in body:
+                row["seconds_on_clip"] = round(float(body["seconds_on_clip"]), 1)
         except (ValueError, KeyError, TypeError):
             return self._send(400, '{"error": "bad request"}')
         if row["answer"] not in ANSWERS:
@@ -95,10 +98,16 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global ITEMS, LABELS
+    global ITEMS, LABELS, MIN_WATCH
     if "--audit" in sys.argv:
         # Second-opinion pass: same page, a different clip list and its own answer file.
         ITEMS, LABELS = "audit_items.json", ROOT / "evals" / "labels_audit.jsonl"
+    if "--pool" in sys.argv:
+        # Held-out set 2 (evals/pool_set/PLAN.md), all 250 clips: each has to play through once (11 s).
+        ITEMS, LABELS, MIN_WATCH = "pool_items.json", ROOT / "evals" / "pool_set" / "labels_person.jsonl", 11.0
+    if "--pool-adjudicate" in sys.argv:
+        # Clips where Claude and the person disagree or either said unsure (scripts/score_pool_set.py).
+        ITEMS, LABELS, MIN_WATCH = "pool_adjudicate_items.json", ROOT / "evals" / "pool_set" / "labels_adjudicated.jsonl", 11.0
     if not (LABELING / ITEMS).exists():
         sys.exit(f"labeling/{ITEMS} not found: run the script that makes it first")
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)

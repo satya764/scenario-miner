@@ -105,3 +105,10 @@ def test_other_websites_cannot_post_or_read(server):
 def test_state_names_the_answer_file(server):
     url, _ = server
     assert json.loads(urllib.request.urlopen(url + "/api/state").read())["file"].endswith("labels.jsonl")
+
+
+def test_time_on_clip_is_saved(server):
+    url, tmp = server
+    post(url, {"query_id": "q1", "scenario_id": "s1", "answer": "yes", "seconds_on_clip": 12.34})
+    row = json.loads((tmp / "evals" / "labels.jsonl").read_text())
+    assert row["seconds_on_clip"] == 12.3

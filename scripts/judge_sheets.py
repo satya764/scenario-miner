@@ -8,6 +8,7 @@ each second, and the AV's speed over time. No match information is drawn.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -29,7 +30,8 @@ def panel(ax, s, label):
     pts = e.xy[e.valid]
     lo, hi = pts.min(0), pts.max(0)
     c = (lo + hi) / 2
-    half = max(35.0, (hi - lo).max() / 2 + 22)
+    zoom = bool(os.environ.get("ZOOM"))  # tighter view and darker lane lines, for lane changes and cut-ins
+    half = max(18.0, (hi - lo).max() / 2 + 8) if zoom else max(35.0, (hi - lo).max() / 2 + 22)
     ax.set_xlim(c[0] - half, c[0] + half)
     ax.set_ylim(c[1] - half, c[1] + half)
     ax.set_aspect("equal")
@@ -40,7 +42,7 @@ def panel(ax, s, label):
     for cw in s.crosswalks:
         ax.add_patch(Polygon(cw.polygon, closed=True, fc="#ffd8a8", ec="none", zorder=1))
     for lane in s.lanes.values():
-        ax.plot(*lane.centerline.T, color="#ced4da", lw=0.6, zorder=1)
+        ax.plot(*lane.centerline.T, color="#868e96" if zoom else "#ced4da", lw=1.0 if zoom else 0.6, zorder=1)
     t = np.arange(NUM_STEPS)
     for tid, tr in s.tracks.items():
         if tid == "AV" or tr.object_type not in COL or tr.valid.sum() < 3:
@@ -72,8 +74,10 @@ def panel(ax, s, label):
     ins.patch.set_alpha(0.85)
 
 
-def main(root, items_path, out_dir):
+def main(root, items_path, out_dir, only=None):
     items = json.loads(Path(items_path).read_text())
+    if only:
+        items = [i for i in items if i["query_id"] in only.split(",")]
     dirs = {d.name: d for d in scenario_dirs(root)}
     by_q = defaultdict(list)
     for it in items:
