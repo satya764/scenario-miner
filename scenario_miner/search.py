@@ -27,7 +27,9 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any, cast
 
+from .guard import unsupported_reason
 from .program import ProgramError, check, describe_library
 
 PROVIDER = os.environ.get("SEARCH_PROVIDER", "ollama")
@@ -106,9 +108,10 @@ class Unsupported(Exception):
 def _ask(messages: list[dict]) -> str:
     if PROVIDER == "anthropic":
         import anthropic  # optional dependency
-        r = anthropic.Anthropic().messages.create(model=MODEL, max_tokens=800, temperature=0,
-                                                  system=system_prompt(), messages=messages)
-        return r.content[0].text
+        # current SDKs and models take no temperature, so runs from this provider aren't forced to 0
+        r = anthropic.Anthropic().messages.create(model=MODEL, max_tokens=800, system=system_prompt(),
+                                                  messages=cast(Any, messages))
+        return next(str(b.text) for b in r.content if isinstance(b, anthropic.types.TextBlock))
     body = json.dumps({"model": MODEL, "stream": False, "format": "json", "think": False,
                        "options": {"temperature": 0},
                        "messages": [{"role": "system", "content": system_prompt()}, *messages]}).encode()
@@ -155,6 +158,9 @@ class Translation:
 
 
 def translate(question: str, ask=None) -> Translation:
+    why = unsupported_reason(question)
+    if why:  # caught before the LLM: see guard.py
+        return Translation(question, None, unsupported=why)
     ask = ask or _ask
     messages = [{"role": "user", "content": f"Question: {question}\nProgram:"}]
     out = Translation(question, None)

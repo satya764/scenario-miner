@@ -59,6 +59,12 @@ def main(argv=None) -> int:
         Path(a.save).parent.mkdir(parents=True, exist_ok=True)
         Path(a.save).write_text(json.dumps(run, indent=1))
     rows = run["translations"]
+    if a.runs:  # runs recorded before guard.py: apply it as the live search would now
+        from .guard import unsupported_reason
+        for r in rows:
+            why = unsupported_reason(r["question"])
+            if why and not r["unsupported"]:
+                r["program"], r["unsupported"] = None, f"caught by guard.py: {why}"
     if kind == "unsupported":
         n = sum(1 for r in rows if r["unsupported"])
         wrote = [r["question"] for r in rows if r["program"]]

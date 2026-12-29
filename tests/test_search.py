@@ -57,9 +57,10 @@ def test_prompt_contains_the_whole_library_and_no_eval_questions():
 
 
 def test_model_can_say_a_question_is_out_of_reach_without_a_repair_round():
-    ask, calls = fake('{"unsupported": "the data has no traffic light state"}')
-    t = translate("a red car runs a red light", ask)
-    assert t.program is None and "traffic light" in t.unsupported and len(calls) == 1
+    # a question guard.py doesn't catch, so the LLM's own "unsupported" answer is what counts
+    ask, calls = fake('{"unsupported": "the data has no trailers"}')
+    t = translate("a lorry pulls a caravan", ask)
+    assert t.program is None and "trailers" in t.unsupported and len(calls) == 1
 
 
 def test_ollama_not_running_gives_an_instruction_not_a_traceback(monkeypatch):

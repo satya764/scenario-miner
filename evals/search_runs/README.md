@@ -52,7 +52,7 @@ a trade-off that wasn't worth its cost.
 Result: v3's recall on the 24 held-out phrasings is 24 points below v2's, so v2 is the default
 again (`qwen3-8b-v2.json`, `qwen3-8b-holdout-v2.json`; CI re-scores the second). v3 lost mostly by
 refusing or garbling questions v2 answers ("person walking on the roadway where there is no
-crosswalk" was refused as "the data has no pedestrians"). So on the held-out set the system still writes programs for
+crosswalk" was refused as "the data has no pedestrians"). So on the held-out set the system (before guard.py, below) still writes programs for
 about 3 in 4 questions the data can't answer, and on new questions about 1 in 3 of its matches
 disagree with the reference program, mostly because it drops a condition. Both are open.
 
@@ -74,3 +74,18 @@ Recall is 6 points below v2, so by the rule the description was reverted and v2 
 right in both runs. The drop came from an unrelated phrasing: "emergency-style deceleration by our
 car" got a braking threshold that matches nothing. Recorded as `qwen3-8b-holdout-v2b.json` and
 `qwen3-8b-v2b.json`.
+
+## guard.py (2026-12-29)
+
+A fixed check that answers "can't answer" before the LLM is asked, for things the data doesn't
+have. Written from the dataset's fields and unsupported set 1 only; set 2 was run once afterwards.
+Re-scoring the recorded v2 runs with it (`llm_eval unsupported --runs ...` applies it):
+
+| set | v2 alone | guard alone | guard, then v2 |
+|---|---|---|---|
+| unsupported set 1 (patterns written from it) | 8 of 20 | 20 of 20 | 20 of 20 |
+| unsupported set 2 (held out) | 3 of 12 | 10 of 12 | 11 of 12 |
+| answerable questions refused (36 + 24 + 20 + 12) | | 0 of 92 | |
+
+The prompt is unchanged, so every recorded run's prompt hash still matches. `tests/test_guard.py`
+fails if the check ever refuses one of the 92 answerable questions.

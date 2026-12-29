@@ -188,8 +188,10 @@ def main(argv: list[str]) -> int:
             if a.save:
                 Path(a.save).parent.mkdir(parents=True, exist_ok=True)
                 Path(a.save).write_text(json.dumps(runs, indent=1))
+        from .guard import unsupported_reason
         for row in runs["translations"]:
-            scores.append(score_program(row["program"], row["query_id"], row["phrasing"], labels, root, cache))
+            prog = None if unsupported_reason(row["phrasing"]) else row["program"]  # as the live search would now
+            scores.append(score_program(prog, row["query_id"], row["phrasing"], labels, root, cache))
     print(table(scores))
     t = totals(scores)
     failed = (a.min_precision is not None and (t["precision"] or 0) < a.min_precision) or \
