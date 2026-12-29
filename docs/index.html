@@ -278,14 +278,14 @@
         <div>
           <h3>Search precision on 6,245 scenes the rules were never tuned on</h3>
           <p>250 clips, labeled from the moving replays without knowing which were matches (95% CI 89&ndash;97%). Claude labeled the same clips separately from still plots; where both answered, we agree on 84% (kappa 0.69).</p>
-          <p class="weak">Recall is the weak side: lane change, cut-in and jaywalking each missed 2 events in 7&ndash;10 random clips. Turns and pedestrian questions missed none.</p>
+          <p class="weak">Recall is the weak side: lane change, cut-in and jaywalking each missed 2 events in 7&ndash;10 random clips. "Queued behind a stopped car" missed 3 of 7: two stops shorter than the 2 s asked (1.2 and 1.9 s), and one with no stopped car within 40 m ahead. Turns and pedestrian questions missed none.</p>
         </div>
       </div>
       <div class="claim">
         <div class="fig">24/24<small>valid programs, 94% recall</small></div>
         <div>
           <h3>Plain English to a checked program, with a local 8B model</h3>
-          <p>qwen3:8b on 24 phrasings written before any fix: recall went from 77% to 94% and precision stayed at 84%. A checker rejects anything malformed, out of range or impossible, and the model gets one retry with the reason.</p>
+          <p>qwen3:8b on 24 phrasings written before any fix: recall went from 77% to 94% and precision stayed at 84%. Claude Sonnet 5.5 on the same 24 scored about the same (93% recall, 85% precision). A checker rejects anything malformed, out of range or impossible, and the model gets one retry with the reason.</p>
           <p class="weak">On brand-new questions it drops extra conditions, and a prompt that refused more unanswerable questions cost 24 points of recall, so it didn't ship. A fixed check before the model now refuses 11 of 12 held-out questions the data can't answer (traffic lights, colours, weather), and none of the 92 it can.</p>
         </div>
       </div>
@@ -356,7 +356,7 @@
       <li>Search recall is only roughly known; cut-in and lane change miss events.</li>
       <li>One person labeled the 250-clip set.</li>
       <li>No traffic-light state in this data, so "unprotected left" means a left turn with oncoming traffic present.</li>
-      <li>The LLM part was only tested with local 7&ndash;8B models.</li>
+      <li>A bigger LLM doesn't help yet: Claude Sonnet 5.5 scores the same as local qwen3:8b on the 24 held-out phrasings (85% vs 84% precision, 93% vs 94% recall). What's left is in the rules.</li>
     </ul>
   </div>
 </section>
@@ -558,7 +558,7 @@ function showProgram() {
   if (showLlm) $("llmFor").innerHTML = cur.llm ? `For &ldquo;${esc(cur.llm.phrasing)}&rdquo;, a wording it never saw while it was being tuned:` : "No recorded translation.";
   $("prog").innerHTML = p ? pretty(p) : "(no valid program)";
 }
-function pick(i) {
+function pick(i, start = 0) {
   cur = Q[i];
   [...$("qs").querySelectorAll("button")].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
   showProgram();
@@ -567,7 +567,7 @@ function pick(i) {
   $("count").innerHTML = `<b>${cur.matches_total}</b> of 1,508 scenes match. ${esc(acc)}`;
   $("res").innerHTML = cur.results.map((r, j) => `<li><button data-j="${j}" title="${esc(r.status)}"><span class="dot ${r.status}"></span>${esc(r.id.slice(0, 8))}</button></li>`).join("");
   [...$("res").querySelectorAll("button")].forEach(b => b.addEventListener("click", () => load(+b.dataset.j)));
-  if (cur.results.length) load(0);
+  if (cur.results.length) load(Math.min(start, cur.results.length - 1));
 }
 async function load(j) {
   const r = cur.results[j];
@@ -617,7 +617,9 @@ fetch("index.json").then(r => r.json()).then(d => {
   Q = d.questions;
   $("qs").innerHTML = Q.map(qq => `<li><button aria-pressed="false">${esc(SHORT[qq.id] || qq.id)}<small>${qq.matches_total} scenes</small></button></li>`).join("");
   [...$("qs").querySelectorAll("button")].forEach((b, i) => b.addEventListener("click", () => pick(i)));
-  pick(Q.findIndex(x => x.id === "cut_in"));
+  // open on cut-in match 3: the learned model is 5.1 m off at 6 s, both baselines 19.4 m.
+  // Match 1 is a case it loses (4.6 m against constant velocity's 1.0 m); every match is one click away.
+  pick(Q.findIndex(x => x.id === "cut_in"), 2);
 }).catch(() => { $("loading").textContent = "Couldn't load the index."; });
 }
 </script>

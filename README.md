@@ -230,7 +230,7 @@ vs constant velocity, NOT PROVEN (33% better on left turns, 13% worse on lane ch
 
 Each round's plan was written in `evals/engine/PLAN.md` before its result. The repository started
 as one commit, so the order of those notes can't be checked from git history; from here on, plans
-are committed before results.
+are committed before results, except round 7, whose plan and result went in one commit.
 
 1. **Weakest slice** of the learned model on val: right turns (13.28 m vs 8.76 m overall). Val was
    used here, so val is not untouched by this experiment.
