@@ -1,0 +1,4952 @@
+[
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0b420bd8-41fd-4f32-8946-0b67119963c8"
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0b17f039-2ff1-4193-ab4b-3a193121cf8a"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e2c56ce-c32c-4833-93f8-6737b5dfa886",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0cc07691-cc11-4240-9df0-cf95c629262d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ac13f22-060c-425e-8500-5ee246139aec",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "094a163d-9ea3-43e8-ac29-e5645c7fc3a0",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "09871341-ecd3-4dab-8fdc-f828b86516ca",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0ae29d04-26a2-427b-a017-d734e56a7ed3",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ed6549c-f7c7-4f80-94ad-a990562af14b",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c4e2672-6e22-4cd2-b5c9-b896fb77d967"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08810a76-8956-43bb-980a-50781501697c",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "087a1efb-231d-46cd-aa23-c2923089d719",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f31c635-a92e-4911-b92b-bba89dcb6b84",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c13463d-1196-4014-b07b-96bd0b812c87"
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0fe6657f-6935-4fbd-a752-4955e4ae5422",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09847181-5e37-451d-9752-8f8ca39f61ec",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0a70139e-769c-426b-99dd-55c0654c90f7",
+  "timing": true
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0f4f016d-c08a-48c1-a610-5e448a4d7972"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09068467-a15a-49b7-badd-feb133baf0b3",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0fc04b6c-0339-4593-a111-b9c4a58185f3"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ecfb0e4-9657-4871-aaa5-6feebfab45ea",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "09c99d45-9b3e-48a2-b71b-38ad0210c77c",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f45e185-5ce4-4e3a-8517-b401873091a6",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0fed10e4-1fb3-4ab2-82d9-f39f2fb28088",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ca2f791-2ce6-4179-8a81-e74f3eb14e89",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0fb45ae7-fc67-4869-9cad-2d8fbaa2d17e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0952366d-22c1-4125-a264-7647ae8f6ecc",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c409a21-25fe-4e69-87e6-cf39560065a9"
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0bb1edd8-51d3-4b0f-af24-d18936b51599",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0dcbc1e6-64df-4acc-b6a3-b61117b699e0",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f82ba7c-30ee-40b0-bb90-855bf36fedc8",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0b6319d1-674f-4acc-acfa-7e13cb4180f6",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "08406213-31bb-4abb-bf31-3f70b0ae2cc6",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0dfb1f54-5cb5-4ab5-b123-0654227a90c0",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0942bddb-8e15-4e86-8754-1dfabf0215d0",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f7ce300-ab92-4931-9219-a6cc99106745",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0d9f5737-bdd8-4f4b-b4c1-00d95055f2a9",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d279726-2338-4286-b483-904d8ffa7d8f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08880aa5-988e-42d7-a856-9eb16d9e18dd",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "08f0d647-dbb3-49e1-974b-03df29e065fd",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ad445d2-c368-4f34-a470-1656357b1ee5",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b899636-8d10-437a-9cb7-a5b71800387f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a705335-beca-4560-a435-0b97f116af0c",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0e800974-a49d-4b34-9be0-920512602f6a",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0b452bf1-4a42-4f83-b9f5-55eee007f740"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "084b760c-7699-4fed-8096-996bf379b19c",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "082e1e62-0765-4ab9-a338-91040560457f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b3ffacd-5fd3-43ed-92df-dc09179ee14e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b00489d-0ba6-4c1c-b792-eeec610c2587",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0b73ecc6-d5c3-4162-a507-22188f9b8211",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0a2cdc46-f43a-4501-9201-ed97486929ef",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "083e0907-5738-49cd-aaf7-c48d0f9b29f5",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e0a6187-3b14-40ae-befd-3b5593611d49",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08b8fde5-7028-4e11-9338-897c5ae34253",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0dfd7d93-c826-499d-a5ed-783c4f4ec224",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0ffd42b4-6efc-400e-94d0-c52d9c0663a1",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "09bdf5ba-1b60-4f45-bd6b-c8ec38999a6f",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c8450d6-e36d-471b-ae59-62c2ef693a0b",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08cce0fe-b150-4095-91a7-1fa6ec724356",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0e65e261-daa2-40d3-a46b-d266d5734712",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0a3356d0-3cf1-43fc-8c26-51cf02e2e825",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0a85c03d-286a-426f-bd6a-43092851e3be",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c1eac78-760b-4d50-9deb-70886ec521f8"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ee3af69-cf9f-47df-bc8b-a951ecdc9cd5",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0a5ea390-6b5a-49f4-a64e-a6aef67fc6f2",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0868ce1e-3a67-454f-9506-8b893bd55a86",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d95542c-bda4-4021-bc19-81e7dc5d6ace",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0cde1826-be80-4cc2-8f42-3394a0a0019b",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0cfcf298-1a75-4de2-b917-c07036912800"
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0ef91241-4ce7-4eb4-86cd-da245aac7e61"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09718a12-9c09-4927-afb8-0aad543f2081",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "08e633c1-e2ee-48a1-9935-4688a81dfae3",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c3a7f31-a8bf-4e6d-8c7f-6a604e18f82e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f1f7b64-9735-444e-88d3-f6f6cab80f42",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0d60aff0-e045-4fb0-8842-19e78762e8a4",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "092ac960-1781-4fbc-bdbb-c86d5cfe2969",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0a2deb1a-f8b2-4fbc-aefd-93a533603bff",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0d5d731c-8756-41c9-a6ea-1bf57aec0ec3",
+  "timing": true
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0d26a6ef-75bd-49c8-8709-e4b7e2243bda"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c218611-f90c-4808-9671-bfd1d46e418e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e8152f7-58a5-45f2-8491-c92958256005",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08552a27-b312-45b1-af41-ff530518951d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "093fe293-52a3-4fc9-b9db-80d6821c64be",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c766f6d-c947-4a6c-8abb-03b324ce3239",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "083e8ee9-a9cc-41fa-bf5e-efb7dfc74339",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d239145-7614-4a98-ade5-e0dd992f30b9",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0cd4a498-c459-4200-a1e8-a029f12d60b2"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0dafffd2-eed7-4c0c-b428-b83667db88f0",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08bb1842-83a1-4974-b9e3-73857f8bb90f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f478e98-fb88-4c7c-a66c-79da04d32f20",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0c414941-b2f6-4c92-87d9-b991f46c0f16",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "08083457-574a-4c9d-8bb3-e87766012d41",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0faa877a-3c03-4133-a188-d9f760b1111b",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e99c2c6-c834-4212-9421-6fad5eb0b337",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c112368-a6a1-4a68-aecd-0b085541d665",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "08f855d5-5bd1-48f2-866e-b77b6ee1e723",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0e6d6e35-e724-4e54-815b-5e96df74b3c7"
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0c7a2ca8-319a-4b7a-a2c9-a26f17372806",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0fb60242-eed2-4f5b-b7c2-90f4809668bb",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0837c275-e0d1-4f45-aad8-339904f3b4a2",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0933922e-7fd7-4ee4-9c6a-023b72206bd9",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ba95895-7386-4885-9a37-be54e885af06",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08090f6a-3fd1-49b8-beaa-a5d044671424",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0e6689b2-7093-4e4e-9dae-148ab34f7af2",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d6ac806-7552-43b3-826d-8ca89a75923d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0834243d-1b3a-49a2-82fa-b83512f0121d",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0ec888ea-4b5a-4696-b0dd-3dda49997856",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b46df57-cdd2-4101-b319-1a3080bb175d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0e0d4a60-4da6-4359-85a9-e1d6a2cab64b",
+  "timing": true
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0bcbb9ff-487f-435d-aed6-add8a7204dc3"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d12dc8e-9a8c-4e5d-94fa-1cfe98df669a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "08055096-5245-4380-ac38-366f648c3f65",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b651540-58ec-4574-94df-68b58f723964",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0ffe3805-95f3-47b9-874d-2533b795c118",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d452003-455f-4714-a3ae-310b6b6809b8",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0eb7485d-0aae-47f1-86eb-b118229f48f6",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ddcf0ad-7661-47c4-ba6c-f024dc9bd2f3",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0927d9bb-42d6-40df-9952-fa268b8877b5",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0b836c15-8e58-4824-b2fe-032dce714e69"
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0dd8ab3c-5b5e-4b0b-aeb9-93cf0dd95f2d"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c667edc-4978-4350-8ff4-dfb2ab8f8fb5",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f68fe18-a3d6-4446-b90a-059bc575c0dd",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0aacd7eb-bb34-4844-9a54-dc64e86a0e9a"
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0ccc23c4-0e43-441b-9a6e-c1d118a22733",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d1f1c69-91df-4ee8-954f-b9b68abca55a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d4bddd1-c209-4a7c-be5c-9e72cbaaed1e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ac7f45b-dc22-4bda-8df9-7cc56f737e7b",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "098be15d-c29f-4406-ada6-85fa56cdc046",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0eed7e6b-59f2-4b12-926f-d5e9f3c93cbe",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c874125-5a4e-4084-a5fd-94cc29712f6b",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d527e67-2e0f-4a7d-8b28-c2018e547a94",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f4a17aa-a713-4a70-8405-ffcb0ad8202a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b7b5910-9880-4f63-a6ae-aecc0c155254",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09e1790c-c9d7-4156-8aea-aa46cc395e61",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c739ba7-9447-4bbf-9392-3cef1b0d7338",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d6238e4-fc62-4f5e-8e1b-fa205d6d1c60",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f0385b3-805e-43e0-a359-b50076dd80aa",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0b3f6962-cb99-4a28-bd1a-cb774040ed81",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0fe6bd79-0e38-4efb-9c4c-d9545bc374bb",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0bb7046c-ab51-4fb5-8def-12d5d6004526",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0a764a82-b44e-481e-97e7-05e1f1f925f6",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0df9cd39-c079-4ae8-91d4-7a31ce98cf79",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c330156-9af3-4660-84fa-86a480a3d192",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c3b8451-1dc5-4f36-a5b2-d7051f38fe7a",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f2d4696-a3c9-422a-8ee5-42e05ffabb7d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0fd9b0b8-dce1-44bd-8611-be42bee1a41b",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0ac28508-8640-4254-a926-7128395eff1c",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "09dbe3fe-eb97-4cf2-b980-ab007c2618af"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "082cf52d-8947-4969-9750-6899b6d0135d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c7d6b4d-0eb1-494a-a887-dca435032864"
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0eb72d00-38bd-4692-ab26-fc5c0b82fc37"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b761abc-6d4a-4d8a-b77f-125321ba9926",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0e9787e8-6cfe-4dd8-9baa-efc5159532e7",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0f58450d-00a2-458d-9b45-7671e2852c9e",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e38bc97-2ad6-4392-978c-cf3cce703e86",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0ba7e07b-e934-4ba2-a542-384995cc6999",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0b739322-3571-4007-a6a8-5042cf916194",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0d7ea5a3-e75b-4952-836f-e304a23b93cd",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ea983f3-b268-447c-be72-a34b5fa8efe3",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0af3648e-afd8-4f1a-b563-08ca022ea52a",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "086f6d2b-67cc-49a8-823b-2d9103dd3b3a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b1f50e9-391b-46d6-892f-167d81a20705",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0ba28aab-56c4-486c-8a19-6f27839decca",
+  "timing": true
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0fc7f823-258b-4aa0-821f-1eaabe3c7ecd"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0cc69cfe-d743-46cf-8b43-14512b224054",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c8209b0-748c-4875-813d-2b0c0f77e3f2"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a37c7aa-0e18-42f1-8be4-23ad754424e5",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "082e8732-9582-49aa-ad2b-fbfceb0f30a5"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ac63122-4b5c-495b-bd31-616415ba74b4",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0ff8bd68-8a86-40dd-961d-466719aef55e",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08c21fea-5488-413c-ba6e-aff01198b2c9",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0f396269-0e84-43d0-83db-091902550dff",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0912d80c-774e-47c2-b8dd-f115178d6c8d"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a1670e8-f181-4ad5-b7f6-e4be6d67a678",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0fc63cf6-1ec5-485c-bc3f-0a37ad0ca7f5",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c6c1328-fba4-4142-ba7e-bcb1fa76ae2d"
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0e72dde8-35e4-4882-970b-0770ca754bf5",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0d0f2fc6-a222-4f71-a5b6-a26dd09ddac3"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0973ef3e-422e-46e5-bb3e-7c29f07af3f1",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d8c839a-ca87-425e-86a8-620ac71fc3d5",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0e08e2dd-55d2-48f7-806f-8da99a11cc4e",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0f807200-abf4-4259-9a54-68c92921f390",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ef24d09-727d-42c8-bf5b-195945d19943",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "092db5e8-1579-4828-a8de-4cb646388aea",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0ad1c51e-5191-4feb-a923-dcea4f14ce81"
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0fec46c5-3b9b-4149-91d7-d4b458e56dbd",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09dbd3c0-4a5e-4331-9ae8-8802b40c6b59",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0fa0871d-6dc6-4617-a2cc-7564285f2671"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0990bdbd-9b19-4fcb-9a45-3aca333537df",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0a8b0a65-ccc5-460f-8fd4-27b260f2df74"
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0df3a4d2-8bf2-46e2-9ad2-d5498f896b9a",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0b8c2831-a1b3-4536-80cc-4774756bbd8a",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0d65a9b7-3a06-415c-bdf7-39487e28e256",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "08d33381-da8b-46c4-b1ae-97be46f48fb2",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c5c99ff-5a1d-42dc-808f-7270992ea983"
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0b86d6bd-ff45-4318-9498-99a60a02b08d",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c5d540a-79fe-4105-9500-dbe913476a6c",
+  "timing": true
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0ce9f40d-23bc-4e08-9955-c839146d1ee7"
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0884d582-62ef-46bd-b7cf-47c2ff641827",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0b76cfe4-665f-4772-8d8f-6b0116fccf20",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0f02d39c-6231-4345-8cba-4532e15f4051",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0868e5c4-7971-42c3-8c16-f2372bbf7459",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0f8b2e5a-1500-4276-8b17-0e67c3377b4a",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0865288d-8249-437d-80ef-d473507c7a13",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0d5da135-352c-438b-92e1-820546edf482",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0f083c20-4c83-4ba7-ad7a-1b5bab3d1169",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0c0d12ff-6459-4c03-80b8-7c2eefe01495",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0f64b290-925f-4e8c-8c1a-e0c83dc467fb",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "09d3b6a3-09bc-41cd-8216-70997b42673d",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0f62666d-f74d-45dc-a1b1-b6eb7fb506bf",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a743e55-f7a7-4678-b739-cee5cf2c8eee",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a233fa3-765e-48cb-a265-196290236ee3",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "08f66c50-1ca5-48f8-a51b-2a4d9b1c6b21",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0ad7e694-8ffc-4538-82b3-d3598b8fb2a1",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0e33efb0-b93e-4633-a5dd-32be64985c7e",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0f09b0d6-e276-4f11-bdc3-35883f157cda",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "091b885a-8362-4bcb-8079-50a665e0e790",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09125963-65e5-47aa-9372-db5599ea4f7d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "089efe87-9b7d-4e95-8577-b3f57a0702bc",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ff2eaa1-656f-4402-a674-3226d19e1e81",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b7c1dfc-dc25-466c-b309-d367873c6b23",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0e72fd35-13a0-4b6c-9eab-657a35b12a0f",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0a50b1bb-ab34-43ca-ae2f-0bfb9d3b5857",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b2538bb-455d-4378-bd4b-21ff40ecb7fe",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0808441d-f187-4aea-bf12-e241e862ac6f"
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "098b4566-3645-4a24-a849-5ad0669dff37",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e55dc3a-934b-41cf-91bf-f7f50b9b00eb",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09dcb734-66af-4aaf-adf2-276fc88abfbe",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0afad6c3-248d-4e53-adc5-18fb547f4fdf",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0ce40c31-049b-410b-910e-2ba3ccdc7c1f"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e1cddf0-67e0-43c0-b37e-cb8fe6f01e7a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0a6a26e4-8eaf-4503-806d-eac95678880e",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0cace925-6870-4d54-bd6b-9839efa6aded",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0cd61f19-c59c-411b-b7d3-c246065089f8"
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0a0505fe-8ed0-4a00-8def-22e56bd9d57e",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09764e9d-c07a-4fe6-b4df-21559e93d756",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0b92c897-9c8c-4832-9a08-939aeaeb7db5",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0feb38b7-860f-416c-8ab3-50adec59c02c"
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0c2bf6d5-3c3a-428e-82d6-d1269c714b8c",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0d50868b-5358-4d3e-bc57-ae41e00ead1b"
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0c040870-5253-4d24-9605-fe8b26587fc2",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0887089a-8151-4847-be31-145c92390c8f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "08387bcf-28e1-4c74-b278-f71a5d0cc1fd",
+  "timing": true
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0be7b949-a8a0-4bf8-b669-345d1c746424"
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0b127de6-9282-4b78-84c9-5d127635ef9e",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c95fdc2-7ebd-4f39-920e-fbb452861adb",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0b6a92ad-3131-4726-9cb4-e8674d8071ea"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c054b16-c7cf-4393-8c18-8bb81bcf805b",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0db360fb-7f77-42a0-8399-07108b20b507",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0fa3879f-9e53-4df7-9fc8-3f61ae2df1ac"
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0d4d6567-d024-4075-9f12-fbac0117b3ea",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0e095b30-554b-4510-b666-52b4116deae9",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0df2a152-068a-4cf3-9534-755c06a127ce",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0a5944fa-b718-415f-9139-71991115010c"
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0ba5b5cd-3c75-42fc-b20b-dc5a9d5a1876",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e011b55-d7eb-4b45-a8ac-40c93b391dfa",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e92e5b7-93ac-4e26-b5af-fe3e7001f65d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0da2705f-6ca9-439a-94dd-ad861d8ade02"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0bd5c787-d8f6-4689-859b-7bde45ddb632",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0c694bc3-7285-4929-b451-c33a41b466f3",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "095002ef-59e6-48e1-aa6b-e1c8011a3fec"
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0d4c9909-9b1d-49bb-8964-baa96e9307f2",
+  "timing": true
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0d387bdf-2e62-4613-af8f-58f1b025efa9"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b263477-928e-4e96-aa3f-2ae1a16b6c93",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0f93d5a8-e583-4e78-9542-c3c95981b6df",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "08cbc6d7-cc74-44ac-98ae-20177d78e1e2",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d4e3684-cc20-4343-ac60-67834e42ce7d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b7f1764-f59c-4633-b61b-daff293aa2b4",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0893b893-7a9a-4aad-b821-aa76f6b486db",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a6e8f6b-3236-488f-92cf-dd6b80073738",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0832f437-4576-470a-8a4e-173b3d8ac6ff",
+  "timing": true
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c8621c0-4ddc-4e41-9d16-73131727c2bf"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c4248ad-5eb2-4d76-b2bd-cb224983ea44",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0bfd77c6-833a-494d-9ad5-f67d6caa1955",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0d4c7fa5-b68e-4a0b-a5c7-516b64eb4595",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f40121b-247c-4c7a-83c1-58109dca0193",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "094ebb33-6b91-4be0-b7b0-86b85f81e832",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0eaab4c4-e094-466e-996b-2addc7b80aee",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0a86f2ab-099c-4b35-880b-11567b950c90",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0b1cad23-51f5-4bae-bc91-a34fda8eec34",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0df11c2a-6f73-43c9-b137-dd61212cd30f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "085cea56-eda3-403c-bf91-a31a45722ed8",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0bfa1b8b-1f61-4e50-b9ca-df43787a140b",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ee0388c-bd98-4df8-9929-9cf394923086",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0ed70a06-3250-4817-8b3c-ad2778e9dadb",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ebc99df-720c-46b2-9581-4aa03c7c55c9",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a39295e-3523-46b5-95b5-69266c60be2a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f5d9a3e-af5c-41e6-88e7-0e42afdc8a5f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0f3a9c09-3a6b-4f5a-b749-82ee5faa3675",
+  "timing": true
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0e899615-04b9-4919-b3c3-96de02b48861"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d3b7f1e-05c7-4d9f-9af3-08b7e572b5b4",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0bb25e1e-31c5-4e03-b730-d9acccd19efb",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "09e0b140-f55a-47d1-b4e1-90634e3493f0",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0e61e071-11c8-437c-8281-a9881d809b22",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0fa8e7d1-f117-4cb6-b48b-2127e6873bf1",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b64bb02-1602-4882-96eb-e7f5b5e79a34",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0cf65cea-50b8-4fb8-a5f4-2e9cfd804dd3",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0dc61981-df7b-4f90-91e3-55db4811d76c",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c49843a-a396-4589-a558-00c1cbd08748",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c0c7187-c820-44a3-8e49-e29660ba100a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0df55bb3-223e-47e3-a3bb-96a90dd02dad",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0be226e4-3390-4279-944f-bf74b21b035a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0b396e97-2e15-4322-870a-85a73463094f",
+  "timing": false
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "093971ee-aec7-4c23-ba4d-41be7fc0a58a"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e4cac2e-635c-4e0a-a524-9da83229ea9e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09c7bac8-576b-4be0-8b6c-9ef45ef72426",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0b7869d7-d06e-45ac-88ef-c28dd2e871e7",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ffd9c97-630e-41f9-a92b-647cbf8b4538",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f8f5c79-0e1f-4ab2-b374-dc1085cef481",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_in_crosswalk_ahead",
+  "question": "A pedestrian is in a crosswalk in front of the self-driving car",
+  "scenario_id": "0b02730c-543c-4db8-a487-92d7bee7de42",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0fa43c3e-a8a2-40dd-90a4-ccc0d1a33008",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0e436695-67ae-440b-ba11-c509da4cd8eb",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "080c748a-4a2e-4cff-b7cf-2e1f4e7e37f2",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0ba5ffc9-e0a8-47f8-a2eb-b6bbd63abb2b",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e3e998e-7c20-448e-ba15-c4bd3f23118f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08a8642f-c9fd-409c-91f2-100f908e2042",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09dfbbc2-625c-4f74-a3ab-be28e11167f4",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c5bd8f2-e866-4835-956c-309329a15882",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d6b26d7-a6c2-4e68-b180-57764a6785c9",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ddff6dd-d4b1-401b-87d3-9a7da4dbfcbd",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "082e5a8b-ecfe-471d-a9aa-5849618c0204",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f683afe-df1f-43ce-878f-7709f560dbae",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0beeabf8-79d4-4ccd-b756-b5ad845516df",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0c6ab72f-dd85-46c4-966b-da93dca2d61f",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0a339b43-8b96-43a8-a22e-ca07f6684333",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0c600ceb-5304-4cfa-9ce3-646f9acbd720",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0f2a096a-e879-4864-87e9-f56251ed90fb",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08dc16b0-8d91-4a6c-87e2-699bb303552a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a3e1ce1-297c-4dc7-807f-954517bb955e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b347c7a-461a-48ad-a3c9-63fb31e32a90",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0eb41158-9510-4b18-8326-e5d45949b0f8",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0dc09557-91b8-4c87-9aee-b79d10153826",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0e5f14d2-c921-42a6-9575-8c6361c6490f",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09ddd355-a304-44c6-b94a-63f25a2f6a45",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0e77b8ef-0420-4639-8076-3729501bd17d",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a49d59f-d4f3-4a19-873c-4af0ed705d3f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0db6b997-57b9-4edb-b04a-9af4b58dab73",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "08c8a48e-cca7-496b-b990-d4a2507b2591",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a9e89ca-76ba-4f46-afcf-1e193f832243",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ec08dff-8412-4907-99e3-6f0ec0841c09",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d571cfb-92f3-4b97-9ed5-ce3bbaa04c84",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ac84389-cdd1-4827-af7d-3e42c98d1264",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f63d194-586b-442f-88cd-1e27e60f713e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0b646137-41bd-405a-ade6-68bb3309dacb",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0be63895-6f97-49cb-ae47-d086ba676870",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "098e7ed0-56df-4011-967f-e1e3ad5fbfd0",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0caa1f05-8f7b-4aa2-a37b-b5eb42d22323",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0c31ae9b-fd78-44f0-9fc4-12e658ea2a8f",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e948ee9-13ba-4011-95d2-58e70bf0188a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c70a6f7-018b-4b05-b87f-b07e9b188b8f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e13edf1-fa32-4d63-8eb2-57b526727c28",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "088f6c6c-59e9-4c85-aba6-1f242fd630f4",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f053c25-b3a4-4e19-955b-9eb3e58dae58",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f5ce488-4039-4fe4-90af-57c60c451568",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0e5a1984-1d3c-4878-aad6-6d587ed41357",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09dc718a-051e-4866-b9dc-4f27a07b04eb",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0ce2c372-1401-4e1f-b80f-612a5b4e16d1"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a19a0d7-ae15-4b83-85f8-025e4848a74d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0f74f490-f29f-4c9f-8561-1a5411fe4af2",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "098c0574-2329-4a88-bb61-9cc61b218c24"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e3da97f-876c-44d7-8b5c-431ea85e391b",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0b66826e-feb6-4de5-bd10-ef0489f8b20e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08b54925-71c7-4eec-9bf4-a396077dc45f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09017c1d-0dad-4fe4-96da-f9b4b0c45b92",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_hard_brake",
+  "question": "The self-driving car brakes hard",
+  "scenario_id": "0c610ebe-a1b2-44f1-a892-7e196549fedf",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0f657f27-f31d-42f4-966f-10f57748c834",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09f12806-d2d1-4a16-8728-64d980aa377c",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0fe92115-a1d5-4838-aa50-10b20b8b2d7e",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ff59d32-76bc-4a5f-8804-ce62e95b8942",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a112bf1-c19f-4e7a-9284-621dca364703",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e526d59-d9eb-4f49-930a-1f31bb82dfc8",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d8f4372-a622-4da2-b204-c79f8d3d8f57",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0e732956-04c3-4f03-b252-552775d333ac",
+  "timing": true
+ },
+ {
+  "part": "more",
+  "query_id": "unprotected_left",
+  "question": "The self-driving car turns left at an intersection while traffic comes the other way",
+  "scenario_id": "0cc26ffd-dda5-4a45-adb1-143ea4960cad",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0fd6a330-27f9-45fa-9962-a3a62251c02e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0f675be3-21eb-493b-a0c4-0dda0996f5df",
+  "timing": true
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0a153951-88d0-4821-89e2-f79ab212a67a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_left_turn",
+  "question": "The self-driving car makes a left turn",
+  "scenario_id": "0b8af799-213b-46b2-8917-aec3d3717576",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0cc6734d-64e1-4b8b-b467-02b3c8bdd22d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ped_crossing_ahead",
+  "question": "A pedestrian crosses in front of the self-driving car",
+  "scenario_id": "0fb85d26-ce58-4101-8fa8-30d7b0fd5971",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "080f39e8-6b41-4f4c-9940-cb3a2a62016d",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08f446d0-998a-4192-9a91-1feef9ef395f",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_lane_change",
+  "question": "The self-driving car changes lanes",
+  "scenario_id": "0d8d644d-35bb-4172-83c4-0cf2c61e675e",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0bc6923a-bdcb-432c-bdbe-c7cb89c984d8",
+  "timing": true
+ },
+ {
+  "part": "cutin",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "0aa33397-dac4-4881-97b2-f01101f2d048"
+ },
+ {
+  "part": "recall",
+  "scenario_id": "08a5e4f3-5cb9-47cd-b52c-3996bed2cdb5",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "cut_in",
+  "question": "Another vehicle cuts in front of the self-driving car",
+  "scenario_id": "09c83d6a-31eb-45b0-8a24-220de6082dce",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0ad5aabe-0ce2-4dbd-9f68-6c98f4ccde14",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0fe76275-9ac7-4bf2-9982-1c6003826938",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c010a38-593e-4d65-9e5b-e0b4e194bcb5",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "09597f8b-d267-45fa-b2de-a1e2a2fb0eeb",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0c153875-f431-4f8b-b04f-ba523bf86b38",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "queued_behind_stopped",
+  "question": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+  "scenario_id": "0cc81499-512d-4162-9d5a-51430f9100bb",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0d1d774a-91ab-4055-b496-b8527d74d85a",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e545aa6-ad54-4492-b401-aae3e3bb9ed2",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "more",
+  "query_id": "ego_right_turn",
+  "question": "The self-driving car makes a right turn",
+  "scenario_id": "0c42db0b-5a5d-4ad9-b848-3efb2512fbf6",
+  "timing": false
+ },
+ {
+  "part": "more",
+  "query_id": "jaywalking",
+  "question": "A pedestrian walks in the road outside a crosswalk",
+  "scenario_id": "0808f584-23cb-445b-ad76-7eff26610168",
+  "timing": false
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0819394f-ead3-46cb-be6b-074aa5b8bb8e",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e12e72f-6f05-4531-9900-743b7323790b",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ },
+ {
+  "part": "recall",
+  "scenario_id": "0e891310-b76a-4503-9047-7862f100d604",
+  "questions": [
+   {
+    "query_id": "ego_lane_change",
+    "question": "The self-driving car changes lanes"
+   },
+   {
+    "query_id": "cut_in",
+    "question": "Another vehicle cuts in front of the self-driving car"
+   },
+   {
+    "query_id": "jaywalking",
+    "question": "A pedestrian walks in the road outside a crosswalk"
+   }
+  ]
+ }
+]

@@ -85,6 +85,10 @@ class Handler(BaseHTTPRequestHandler):
                    "answer": str(body["answer"]), "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
             if "seconds_on_clip" in body:
                 row["seconds_on_clip"] = round(float(body["seconds_on_clip"]), 1)
+            if "start" in body or "end" in body:  # when the event happens, set 3 timing items
+                row["start"], row["end"] = round(float(body["start"]), 1), round(float(body["end"]), 1)
+                if not 0 <= row["start"] <= row["end"] <= 11:
+                    raise ValueError("times")
         except (ValueError, KeyError, TypeError):
             return self._send(400, '{"error": "bad request"}')
         if row["answer"] not in ANSWERS:
@@ -108,6 +112,9 @@ def main():
     if "--pool-adjudicate" in sys.argv:
         # Clips where Claude and the person disagree or either said unsure (scripts/score_pool_set.py).
         ITEMS, LABELS, MIN_WATCH = "pool_adjudicate_items.json", ROOT / "evals" / "pool_set" / "labels_adjudicated.jsonl", 11.0
+    if "--set3" in sys.argv:
+        # Held-out set 3 (evals/pool_set_3/PLAN.md): more matches, recall, timing, cut-in misses.
+        ITEMS, LABELS, MIN_WATCH = "set3_items.json", ROOT / "evals" / "pool_set_3" / "labels_person.jsonl", 11.0
     if not (LABELING / ITEMS).exists():
         sys.exit(f"labeling/{ITEMS} not found: run the script that makes it first")
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)

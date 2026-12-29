@@ -27,6 +27,10 @@
   .legend { margin-top: 22px; font-size: 14px; color: var(--muted); }
   .legend span { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 6px 0 12px; vertical-align: baseline; }
   .legend span:first-child { margin-left: 0; }
+  #timing { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 0 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  #timing[hidden] { display: none; }
+  #timing .hint { width: 100%; margin: 0; font-size: 14px; color: var(--muted); }
+  #timing input { width: 5em; font: inherit; padding: 4px 6px; }
   .status { min-height: 20px; font-size: 14px; color: var(--muted); }
   .error { color: var(--no); }
   kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: #fff; }
@@ -44,6 +48,12 @@
       <button class="no" data-a="no">No <kbd>N</kbd></button>
       <button class="unsure" data-a="unsure">Not sure <kbd>U</kbd></button>
     </div>
+    <form id="timing" hidden>
+      <p class="hint">When does it happen? Read the times off the clock in the clip's top-left corner.</p>
+      <label>Starts at <input id="t0" type="number" min="0" max="11" step="0.1" required> s</label>
+      <label>Ends at <input id="t1" type="number" min="0" max="11" step="0.1" required> s</label>
+      <button type="submit">Save times <kbd>Enter</kbd></button>
+    </form>
     <div class="nav">
       <button id="back">Back <kbd>←</kbd></button>
       <button id="skip">Next unlabelled <kbd>→</kbd></button>
@@ -61,7 +71,7 @@
   </div>
 </main>
 <script>
-let items = [], labels = {}, i = 0, file = "evals/labels.jsonl", saving = false, shownAt = 0, minWatch = 0.8, timer = null;
+let items = [], labels = {}, i = 0, file = "evals/labels.jsonl", saving = false, shownAt = 0, minWatch = 0.8, timer = null, lastSid = null;
 const $ = (id) => document.getElementById(id);
 const key = (it) => it.query_id + "|" + it.scenario_id;
 
@@ -83,8 +93,13 @@ function show() {
     return;
   }
   const it = items[i];
-  $("where").textContent = "Clip " + (i + 1) + " of " + items.length + " · " + done + " labelled";
+  $("timing").hidden = true;
+  $("where").textContent = "Item " + (i + 1) + " of " + items.length + " · " + done + " labelled" +
+    (it.of ? " · question " + it.k + " of " + it.of + " for this clip" : "");
   $("question").textContent = it.question + "?";
+  const sameClip = lastSid === it.scenario_id;  // the next question about the same clip: no new wait
+  lastSid = it.scenario_id;
+  if (sameClip) return markCurrent(it);
   $("clip").src = "/clips/" + it.scenario_id + ".gif";
   shownAt = performance.now();
   if (minWatch > 1) {  // count down so it's clear why answers aren't taken yet
@@ -95,24 +110,34 @@ function show() {
       if (left <= 0) clearInterval(timer);
     }, 250);
   }
+  markCurrent(it);
+}
+
+function markCurrent(it) {
   document.querySelectorAll(".answers button").forEach((b) =>
     b.classList.toggle("current", labels[key(it)] === b.dataset.a));
 }
 
-async function answer(a) {
+async function answer(a, times) {
   // a second key press while saving, or right after the next clip appears, would answer a clip unseen
   if (i < 0 || saving) return;
+  if (!$("timing").hidden && !times) return;  // finish the times first
   const watched = (performance.now() - shownAt) / 1000;
   if (watched < minWatch) {
     $("status").textContent = "Watch the whole clip first (" + Math.ceil(minWatch - watched) + " s left).";
     return;
   }
-  saving = true;
   const it = items[i];
+  if (it.timing && a === "yes" && !times) {  // ask when it happens, then save both together
+    $("timing").hidden = false; $("t0").value = ""; $("t1").value = ""; $("t0").focus();
+    $("status").textContent = "Yes. Now the start and end times.";
+    return;
+  }
+  saving = true;
   $("status").textContent = "Saving…"; $("status").className = "status";
   try {
     const r = await fetch("/api/label", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query_id: it.query_id, scenario_id: it.scenario_id, answer: a, seconds_on_clip: watched }) });
+      body: JSON.stringify(Object.assign({ query_id: it.query_id, scenario_id: it.scenario_id, answer: a, seconds_on_clip: watched }, times || {})) });
     if (!r.ok) throw new Error((await r.json()).error || r.status);
     labels[key(it)] = a;
     $("status").textContent = "Saved: " + a + ".";
@@ -129,15 +154,26 @@ async function answer(a) {
 document.querySelectorAll(".answers button").forEach((b) => b.onclick = () => answer(b.dataset.a));
 $("back").onclick = () => { i = (i <= 0 ? items.length : i) - 1; show(); };
 $("skip").onclick = () => { const j = firstUnlabelled((i < 0 ? 0 : i) + 1); if (j >= 0) i = j; show(); };
+$("timing").onsubmit = (e) => {
+  e.preventDefault();
+  const t0 = parseFloat($("t0").value), t1 = parseFloat($("t1").value);
+  if (!(t0 >= 0 && t1 <= 11 && t1 >= t0)) { $("status").textContent = "Start must be 0-11 s and not after the end."; return; }
+  answer("yes", { start: t0, end: t1 });
+};
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.target.tagName === "INPUT") return;  // typing a time
   const k = e.key.toLowerCase();
   if (k === "y") answer("yes"); else if (k === "n") answer("no"); else if (k === "u") answer("unsure");
   else if (e.key === "ArrowLeft") $("back").click(); else if (e.key === "ArrowRight") $("skip").click();
 });
 
 fetch("/api/state").then((r) => r.json()).then((s) => {
-  items = s.items; labels = s.labels; file = s.file; minWatch = s.min_watch || 0.8; i = firstUnlabelled(0); show();
+  // an item with several questions about one clip becomes one item per question, in a row
+  items = s.items.flatMap((it) => it.questions
+    ? it.questions.map((q, k) => Object.assign({}, it, q, { questions: undefined, k: k + 1, of: it.questions.length }))
+    : [it]);
+  labels = s.labels; file = s.file; minWatch = s.min_watch || 0.8; i = firstUnlabelled(0); show();
 }).catch(() => { $("question").textContent = "Couldn't load the clips. Is tools/label.py running?"; });
 </script>
 </body>
