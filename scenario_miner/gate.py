@@ -322,8 +322,9 @@ def main(argv: list[str]) -> int:
     champs, cands = a.champion.split(","), a.candidate.split(",")
     for name in champs + cands:
         get_model(name)  # fail now on a typo, not inside every worker
-    learned = [n for n in champs + cands if n.startswith(("learned", "multipath"))]
-    if learned and (len(champs) == 1 or len(cands) == 1):
+    def one_trained(side: list[str]) -> bool:  # baselines have no seeds, so one is the whole recipe
+        return len(side) == 1 and side[0].startswith(("learned", "multipath"))
+    if one_trained(champs) or one_trained(cands):
         print("warning: a side with one trained model. Retraining noise is not in the interval, and the README's\n"
               "A/A test showed it can move a slice by up to 9%. Pass several seeds of a recipe, comma-separated.\n",
               file=sys.stderr)
