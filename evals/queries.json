@@ -157,7 +157,7 @@
    "of": {
     "block": "excluding",
     "of": {
-     "block": "on_road",
+     "block": "in_traffic_lane",
      "of": {
       "block": "moving",
       "of": {
@@ -165,7 +165,7 @@
        "category": "pedestrian"
       }
      },
-     "margin": 1.5
+     "max_dist": 1.5
     },
     "remove": {
      "block": "in_crosswalk",

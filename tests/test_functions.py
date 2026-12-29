@@ -2,10 +2,10 @@
 
 import numpy as np
 import pytest
+from synth import T, arc, box, braking_profile, crosswalk, scenario, straight, track, two_lanes, two_lanes_and_right
 
 from scenario_miner.data import HZ, NUM_STEPS, Lane
 from scenario_miner.functions import REGISTRY, Context
-from synth import T, arc, box, braking_profile, crosswalk, scenario, straight, track, two_lanes, two_lanes_and_right
 
 
 def run(name, sc, **kw):
@@ -84,7 +84,9 @@ def test_turning_direction(direction, other):
 
 def test_a_gentle_curve_is_not_a_turn():
     # 40 degrees of curve over 2.5 s (like the false matches in the labelled set): a bend, not a turn.
-    xy = np.zeros((NUM_STEPS, 2)); h = 0.0; pos = np.zeros(2)
+    xy = np.zeros((NUM_STEPS, 2))
+    h = 0.0
+    pos = np.zeros(2)
     for i in range(NUM_STEPS):
         xy[i] = pos
         if 3.0 <= T[i] < 5.5:
@@ -226,8 +228,17 @@ def test_vehicle_already_ahead_in_lane_is_not_a_cut_in():
 
 def test_near():
     sc = scenario(track("AV", straight(0.0)), track("p", np.tile([[3.0, 4.0]], (NUM_STEPS, 1)), "pedestrian"))
-    assert run("near", sc, of=obj(sc, "ego"), related=obj(sc, "pedestrian"), max_dist=5.5)
-    assert run("near", sc, of=obj(sc, "ego"), related=obj(sc, "pedestrian"), max_dist=4.5) == {}
+    # measured between outlines: the AV's side passes 4 - 0.975 - 0.3 = 2.7 m from the pedestrian
+    assert run("near", sc, of=obj(sc, "ego"), related=obj(sc, "pedestrian"), max_dist=3.0)
+    assert run("near", sc, of=obj(sc, "ego"), related=obj(sc, "pedestrian"), max_dist=2.5) == {}
+
+
+def test_a_bus_beside_the_car_is_close_even_though_its_centre_is_not():
+    # bus centre 5 m ahead and 2.5 m to the side: centres are 5.6 m apart, outlines about 0.3 m
+    bus = straight(y=2.5)
+    bus[:, 0] += 5.0
+    sc = scenario(track("AV", straight()), track("b", bus, "bus"))
+    assert run("near", sc, of=obj(sc, "ego"), related=obj(sc, "bus"), max_dist=1.0)
 
 
 def test_a_track_is_never_related_to_itself():
@@ -309,3 +320,35 @@ def test_relations_can_report_which_other_track_made_the_match():
     assert set(hit) == {"AV"}
     assert set(t for t, m in ctx.partners.items() if m.any()) == {"p"}
     assert (ctx.partners["p"] <= hit["AV"]).all()  # only at moments the subject matched
+
+
+def test_then_needs_the_first_event_shortly_before_the_second():
+    from synth import braking_profile
+    xy = braking_profile(v0=12, decel=4, start_s=6.0)
+    sc = scenario(track("AV", xy))
+    ego = obj(sc, "ego")
+    early = {"AV": np.zeros(NUM_STEPS, bool)}
+    early["AV"][40:45] = True       # something at 4.0-4.5 s, braking starts at 6 s
+    late = {"AV": np.zeros(NUM_STEPS, bool)}
+    late["AV"][5:8] = True          # something at 0.5 s: too long before
+    brake = run("braking", sc, of=ego, min_decel=3.0)
+    assert brake
+    ctx = Context(sc)
+    assert REGISTRY["then"].run(ctx, first=early, second=brake, max_gap=3.0)
+    assert REGISTRY["then"].run(ctx, first=late, second=brake, max_gap=3.0) == {}
+
+
+def test_a_pedestrian_in_a_parking_lot_is_not_in_a_traffic_lane():
+    lanes = two_lanes()  # lanes along y=0 and y=3.5
+    sc = scenario(track("AV", straight()), track("p_lane", np.tile([[20.0, 0.5]], (NUM_STEPS, 1)), "pedestrian"),
+                  track("p_lot", np.tile([[20.0, 30.0]], (NUM_STEPS, 1)), "pedestrian"), lanes=lanes)
+    hit = run("in_traffic_lane", sc, of=obj(sc, "pedestrian"), max_dist=1.5)
+    assert set(hit) == {"p_lane"}
+
+
+def test_walking_alongside_ahead_is_not_crossing():
+    # pedestrian 10 m ahead in the lane, drifting sideways 1 m/s but never reaching the other side
+    p = np.stack([np.full(NUM_STEPS, 10.0), -2.4 + 0.02 * np.arange(NUM_STEPS) * 0], 1)
+    p[:, 1] = -2.4 + np.minimum(np.arange(NUM_STEPS), 15) * 0.1  # moves 1.5 m toward the path, stops at -0.9
+    sc = scenario(track("AV", np.tile([[0.0, 0.0]], (NUM_STEPS, 1))), track("p", p, "pedestrian"))
+    assert run("crossing_path", sc, of=obj(sc, "ego"), related=obj(sc, "pedestrian")) == {}

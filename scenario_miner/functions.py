@@ -18,8 +18,7 @@ from typing import Callable
 import numpy as np
 
 from .data import HZ, NUM_STEPS, VEHICLE_TYPES, Scenario
-from .geometry import (LaneIndex, acceleration, distance_to_boundary, net_turn, path_heading, points_in_polygon,
-                       to_frame, wrap)
+from .geometry import LaneIndex, acceleration, distance_to_boundary, net_turn, path_heading, points_in_polygon, to_frame, wrap
 
 Selection = dict[str, np.ndarray]  # track_id -> bool[NUM_STEPS]
 
@@ -38,6 +37,38 @@ class Context:
     @cached_property
     def _lanes(self) -> dict[str, tuple[np.ndarray, np.ndarray]]:
         return {}
+
+    @cached_property
+    def _dirs(self) -> dict[str, np.ndarray]:
+        return {}
+
+    def direction(self, track_id: str) -> np.ndarray:
+        """Direction of travel (displacement over +/-0.5 s) while moving, else the heading field,
+        carried forward over gaps. The raw heading jumps on slow agents, so relations use this."""
+        if track_id not in self._dirs:
+            tr = self.scenario.tracks[track_id]
+            d = wrap(path_heading(tr.xy, tr.speed))
+            d = np.where(np.isnan(d), tr.heading, d)
+            for k in range(1, len(d)):
+                if np.isnan(d[k]):
+                    d[k] = d[k - 1]
+            for k in range(len(d) - 2, -1, -1):
+                if np.isnan(d[k]):
+                    d[k] = d[k + 1]
+            self._dirs[track_id] = d
+        return self._dirs[track_id]
+
+    @cached_property
+    def traffic_lane_segments(self) -> tuple[np.ndarray, np.ndarray]:
+        """Start and end points of every segment of every car or bus lane centre line."""
+        a, b = [], []
+        for lane in self.scenario.lanes.values():
+            if lane.lane_type in ("VEHICLE", "BUS") and len(lane.centerline) > 1:
+                a.append(lane.centerline[:-1])
+                b.append(lane.centerline[1:])
+        if not a:
+            return np.zeros((0, 2)), np.zeros((0, 2))
+        return np.concatenate(a), np.concatenate(b)
 
     def lane_of(self, track_id: str) -> np.ndarray:
         if track_id not in self._lanes:
@@ -75,7 +106,8 @@ def block(name: str, doc: str, **params: Param):
 
 
 SEL = lambda doc: Param("selection", doc)  # noqa: E731
-CATEGORIES = ("ego", "focal", "vehicle", "pedestrian", "cyclist", "motorcyclist", "bus", "any_road_user")
+CATEGORIES = ("ego", "focal", "vehicle", "pedestrian", "cyclist", "motorcyclist", "bus", "any_road_user",
+              "construction", "riderless_bicycle")
 
 
 def _empty() -> np.ndarray:
@@ -95,7 +127,8 @@ def _filter(sel: Selection, mask_for: Callable[[str], np.ndarray]) -> Selection:
 
 @block("objects", "All tracks of one kind, at every moment they are observed. 'ego' is the "
        "self-driving car; 'focal' is the track the dataset marks as most interesting; "
-       "'any_road_user' is every vehicle, pedestrian and cyclist.",
+       "'any_road_user' is every vehicle, pedestrian and cyclist; 'construction' is cones, barriers "
+       "and signs placed on the road; 'riderless_bicycle' is a parked or fallen bike.",
        category=Param("choice", "which kind of road user", choices=CATEGORIES))
 def objects(ctx: Context, category: str) -> Selection:
     s = ctx.scenario
@@ -103,6 +136,7 @@ def objects(ctx: Context, category: str) -> Selection:
         "vehicle": {"vehicle"}, "pedestrian": {"pedestrian"}, "cyclist": {"cyclist"},
         "motorcyclist": {"motorcyclist"}, "bus": {"bus"},
         "any_road_user": {"vehicle", "pedestrian", "cyclist", "motorcyclist", "bus"},
+        "construction": {"construction"}, "riderless_bicycle": {"riderless_bicycle"},
     }
     out = {}
     for tid, tr in s.tracks.items():
@@ -285,6 +319,31 @@ def on_road(ctx, of: Selection, margin: float = 1.5) -> Selection:
     return _filter(of, mask)
 
 
+@block("in_traffic_lane", "Keep moments when the track is within max_dist metres of the centre "
+       "line of a car or bus lane, which leaves out parking lots and plazas that the map also marks "
+       "as drivable (a pedestrian in_traffic_lane but not in_crosswalk is jaywalking).",
+       of=SEL("tracks to filter"), max_dist=Param("number", "metres from a lane centre line", 1.5, 0.1, 5.0))
+def in_traffic_lane(ctx, of: Selection, max_dist: float = 1.5) -> Selection:
+    a, b = ctx.traffic_lane_segments
+
+    def mask(tid):
+        xy = ctx.scenario.tracks[tid].xy
+        if not len(a):
+            return _empty()
+        ab = b - a
+        L2 = np.maximum((ab ** 2).sum(1), 1e-9)
+        d = np.full(len(xy), np.inf)
+        ok = ~np.isnan(xy).any(1)
+        for k in range(0, len(a), 512):  # chunks keep memory small on big maps
+            sa, sab, sl = a[k:k + 512], ab[k:k + 512], L2[k:k + 512]
+            p = xy[ok][:, None, :] - sa[None]
+            u = np.clip((p * sab[None]).sum(-1) / sl[None], 0, 1)
+            dist = np.linalg.norm(p - u[..., None] * sab[None], axis=-1).min(1)
+            d[ok] = np.minimum(d[ok], dist)
+        return d <= max_dist
+    return _filter(of, mask)
+
+
 # ---------------------------------------------------------------- relations
 
 def _relation(ctx, of: Selection, related: Selection, test) -> Selection:
@@ -296,9 +355,10 @@ def _relation(ctx, of: Selection, related: Selection, test) -> Selection:
         for rid, rmask in related.items():
             if rid == tid:
                 continue
-            ahead, left = to_frame(me.xy, me.heading, t[rid].xy)
+            ahead, left = to_frame(me.xy, ctx.direction(tid), t[rid].xy)
             with np.errstate(invalid="ignore"):
-                hit = test(me, t[rid], ahead, left)
+                hit = test(me, t[rid], ahead, left) if test.__code__.co_argcount == 4 else \
+                    test(me, t[rid], ahead, left, ctx, tid, rid)
             h = np.nan_to_num(hit).astype(bool) & rmask
             m |= h
             if ctx.partners is not None:
@@ -323,21 +383,61 @@ def behind(ctx, of, related, max_dist: float = 20.0) -> Selection:
     return _relation(ctx, of, related, lambda me, o, a, l: (a < 0) & (a >= -max_dist) & (np.abs(l) <= 2.0))
 
 
-@block("near", "Keep a subject while one of the related tracks is within max_dist metres in any direction.",
+# length x width used to measure between outlines, not centres (a bus's centre can be 6 m away
+# while its side is beside you)
+OUTLINE = {"AV": (4.6, 1.95), "vehicle": (4.5, 1.9), "bus": (11.0, 2.6), "motorcyclist": (2.2, 0.8),
+           "cyclist": (1.8, 0.7), "riderless_bicycle": (1.8, 0.7), "pedestrian": (0.6, 0.6), "construction": (0.8, 0.8)}
+_UNIT = np.array([[0.5, 0.5], [0.5, 0], [0.5, -0.5], [0, -0.5], [-0.5, -0.5], [-0.5, 0], [-0.5, 0.5], [0, 0.5]])
+
+
+def _outline(ctx, tid) -> np.ndarray:
+    """(T, 8, 2) corners and edge midpoints of the track's box at every step."""
+    tr = ctx.scenario.tracks[tid]
+    L, W = OUTLINE.get("AV" if tid == "AV" else tr.object_type, (1.0, 1.0))
+    h = ctx.direction(tid)
+    c, s_ = np.cos(h)[:, None], np.sin(h)[:, None]
+    u = _UNIT * [L, W]
+    return np.stack([tr.xy[:, None, 0] + u[None, :, 0] * c - u[None, :, 1] * s_,
+                     tr.xy[:, None, 1] + u[None, :, 0] * s_ + u[None, :, 1] * c], axis=-1)
+
+
+def outline_gap(ctx, tid, rid) -> np.ndarray:
+    """Smallest distance between the two tracks' outlines at each step (0 when they touch)."""
+    a, b = _outline(ctx, tid), _outline(ctx, rid)
+    return np.linalg.norm(a[:, :, None, :] - b[:, None, :, :], axis=-1).min(axis=(1, 2))
+
+
+@block("near", "Keep a subject while one of the related tracks is within max_dist metres in any "
+       "direction, measured between their outlines (a bus right beside the car is 0.5 m away, not 6).",
        of=SEL("the subject: the tracks this returns, e.g. the AV in 'a pedestrian ahead of the AV'"), related=SEL("nearby tracks"),
        max_dist=Param("number", "metres", 10.0, 0.5, 100.0))
 def near(ctx, of, related, max_dist: float = 10.0) -> Selection:
-    return _relation(ctx, of, related, lambda me, o, a, l: np.hypot(a, l) <= max_dist)
+    def test(me, o, a, l, ctx, tid, rid):
+        close = np.hypot(a, l) <= max_dist + 8.0  # cheap pre-filter before measuring outlines
+        if not np.any(close):
+            return close
+        return close & (outline_gap(ctx, tid, rid) <= max_dist)
+    return _relation(ctx, of, related, test)
 
 
-@block("crossing_path", "Keep a subject while one of the related tracks moves across its path "
-       "ahead (within max_dist metres ahead, inside its lane width, moving sideways faster than 0.5 m/s).",
+@block("crossing_path", "Keep a subject while one of the related tracks crosses its path ahead: "
+       "within max_dist metres ahead and inside its lane width, moving sideways faster than 0.5 m/s, "
+       "and actually going from one side of its path to the other within 1.5 s.",
        of=SEL("the subject: the tracks this returns, e.g. the AV in 'a pedestrian ahead of the AV'"), related=SEL("tracks crossing in front"),
        max_dist=Param("number", "metres", 25.0, 1.0, 100.0))
 def crossing_path(ctx, of, related, max_dist: float = 25.0) -> Selection:
-    def test(me, o, a, l):
-        lateral_v = -o.velocity[:, 0] * np.sin(me.heading) + o.velocity[:, 1] * np.cos(me.heading)
-        return (a > 0) & (a <= max_dist) & (np.abs(l) <= 2.5) & (np.abs(lateral_v) > 0.5)
+    win = int(1.5 * HZ)
+
+    def test(me, o, a, l, ctx, tid, rid):
+        h = ctx.direction(tid)
+        lateral_v = -o.velocity[:, 0] * np.sin(h) + o.velocity[:, 1] * np.cos(h)
+        ahead = (a > 0) & (a <= max_dist)
+        side = np.sign(np.nan_to_num(l))
+        flips = np.flatnonzero((side[1:] * side[:-1] < 0) & ahead[1:] & ahead[:-1])  # the path's centre line crossed
+        crosses = _empty()
+        for k in flips:
+            crosses[max(0, k - win):k + win + 1] = True
+        return ahead & (np.abs(l) <= 2.5) & (np.abs(lateral_v) > 0.5) & crosses
     return _relation(ctx, of, related, test)
 
 
@@ -410,6 +510,27 @@ def either(ctx, a: Selection, b: Selection) -> Selection:
        of=SEL("selection to keep"), remove=SEL("selection to take away"))
 def excluding(ctx, of: Selection, remove: Selection) -> Selection:
     return _filter(of, lambda tid: ~remove.get(tid, _empty()))
+
+
+@block("then", "Keep moments when `second` holds for a track that had `first` within the previous "
+       "max_gap seconds (same track): 'the AV brakes after a car cuts in' is "
+       "then(first=cut_in(AV, cars), second=braking(AV)).",
+       first=SEL("what happens first"), second=SEL("what happens after"),
+       max_gap=Param("number", "seconds", 3.0, 0.1, 10.0))
+def then(ctx, first: Selection, second: Selection, max_gap: float = 3.0) -> Selection:
+    gap = int(round(max_gap * HZ))
+
+    def mask(tid):
+        if tid not in first:
+            return _empty()
+        seen = np.flatnonzero(first[tid])
+        out = _empty()
+        for t in np.flatnonzero(second[tid]):
+            before = seen[seen <= t]
+            if len(before) and t - before[-1] <= gap and before[0] < t:
+                out[t] = True
+        return out
+    return _filter(second, mask)
 
 
 @block("for_at_least", "Keep only stretches that last at least `seconds` without a break.",

@@ -48,7 +48,7 @@ def frames(s: Scenario, matched: dict[str, np.ndarray] | None = None, view_m: fl
     center = s.tracks[center_on]
     c_fixed, half = _fixed_view(center.xy, view_m)
     fig = plt.figure(figsize=(size_px / 100, size_px / 100), dpi=100)
-    ax = fig.add_axes([0, 0, 1, 1])
+    ax = fig.add_axes((0.0, 0.0, 1.0, 1.0))
     out = []
     for t in range(0, NUM_STEPS, step):
         ax.clear()
@@ -98,7 +98,8 @@ def frames(s: Scenario, matched: dict[str, np.ndarray] | None = None, view_m: fl
         ax.plot([0.02, 0.02 + 0.3 * t / (NUM_STEPS - 1)], [0.925, 0.925], transform=ax.transAxes,
                 color="#212529", lw=3, solid_capstyle="butt")
         fig.canvas.draw()
-        out.append(Image.frombuffer("RGBA", fig.canvas.get_width_height(), fig.canvas.buffer_rgba()).convert("RGB"))
+        rgba = fig.canvas.buffer_rgba()  # type: ignore[attr-defined]
+        out.append(Image.frombuffer("RGBA", fig.canvas.get_width_height(), rgba).convert("RGB"))
     plt.close(fig)
     return out
 
@@ -106,7 +107,7 @@ def frames(s: Scenario, matched: dict[str, np.ndarray] | None = None, view_m: fl
 def save_gif(images: list[Image.Image], path: str | Path, fps: int = 5) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    pal = [im.convert("P", palette=Image.ADAPTIVE, colors=64) for im in images]
+    pal = [im.convert("P", palette=Image.Palette.ADAPTIVE, colors=64) for im in images]
     pal[0].save(path, save_all=True, append_images=pal[1:], duration=int(1000 / fps), loop=0, optimize=False)
     return path
 
