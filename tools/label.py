@@ -45,13 +45,26 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _local(self) -> bool:
+        """Only this page may talk to the server. Another site open in the same browser can send a
+        request here, but its Origin header names that site; a DNS-rebinding page shows in Host."""
+        port = self.server.server_address[1]
+        ok = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        origin = self.headers.get("Origin")
+        if origin is not None and origin.removeprefix("http://") not in ok:
+            return False
+        return self.headers.get("Host", "") in ok
+
     def do_GET(self):
+        if not self._local():
+            return self._send(403, '{"error": "only the labelling page can use this server"}')
         path = unquote(self.path.split("?")[0])
         if path == "/":
             return self._send(200, (Path(__file__).parent / "label.html").read_bytes(), "text/html; charset=utf-8")
         if path == "/api/state":
             items = json.loads((LABELING / ITEMS).read_text())
-            return self._send(200, json.dumps({"items": items, "labels": load_labels()}))
+            return self._send(200, json.dumps({"items": items, "labels": load_labels(),
+                                               "file": str(LABELS.relative_to(ROOT)) if LABELS.is_relative_to(ROOT) else str(LABELS)}))
         if path.startswith("/clips/") and path.endswith(".gif") and "/" not in path[len("/clips/"):]:
             f = LABELING / "clips" / path[len("/clips/"):]
             if f.is_file():
@@ -61,6 +74,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path != "/api/label":
             return self._send(404, '{"error": "not found"}')
+        if not self._local():
+            return self._send(403, '{"error": "only the labelling page can use this server"}')
+        if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
+            return self._send(400, '{"error": "bad request"}')  # a plain form post from another page lands here
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
             row = {"query_id": str(body["query_id"]), "scenario_id": str(body["scenario_id"]),

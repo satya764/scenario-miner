@@ -61,7 +61,7 @@
   </div>
 </main>
 <script>
-let items = [], labels = {}, i = 0;
+let items = [], labels = {}, i = 0, file = "evals/labels.jsonl", saving = false, shownAt = 0;
 const $ = (id) => document.getElementById(id);
 const key = (it) => it.query_id + "|" + it.scenario_id;
 
@@ -79,19 +79,22 @@ function show() {
   if (i < 0) {
     $("question").textContent = "All " + items.length + " clips are labelled. Thank you.";
     $("where").textContent = ""; $("clip").removeAttribute("src");
-    $("status").textContent = "Answers are in evals/labels.jsonl. You can go back to change any of them.";
+    $("status").textContent = "Answers are in " + file + ". You can go back to change any of them.";
     return;
   }
   const it = items[i];
   $("where").textContent = "Clip " + (i + 1) + " of " + items.length + " · " + done + " labelled";
   $("question").textContent = it.question + "?";
   $("clip").src = "/clips/" + it.scenario_id + ".gif";
+  shownAt = performance.now();
   document.querySelectorAll(".answers button").forEach((b) =>
     b.classList.toggle("current", labels[key(it)] === b.dataset.a));
 }
 
 async function answer(a) {
-  if (i < 0) return;
+  // a second key press while saving, or right after the next clip appears, would answer a clip unseen
+  if (i < 0 || saving || performance.now() - shownAt < 800) return;
+  saving = true;
   const it = items[i];
   $("status").textContent = "Saving…"; $("status").className = "status";
   try {
@@ -105,6 +108,8 @@ async function answer(a) {
   } catch (e) {
     $("status").textContent = "Not saved (" + e.message + "). Is tools/label.py still running?";
     $("status").className = "status error";
+  } finally {
+    saving = false;
   }
 }
 
@@ -112,14 +117,14 @@ document.querySelectorAll(".answers button").forEach((b) => b.onclick = () => an
 $("back").onclick = () => { i = (i <= 0 ? items.length : i) - 1; show(); };
 $("skip").onclick = () => { const j = firstUnlabelled((i < 0 ? 0 : i) + 1); if (j >= 0) i = j; show(); };
 document.addEventListener("keydown", (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   const k = e.key.toLowerCase();
   if (k === "y") answer("yes"); else if (k === "n") answer("no"); else if (k === "u") answer("unsure");
   else if (e.key === "ArrowLeft") $("back").click(); else if (e.key === "ArrowRight") $("skip").click();
 });
 
 fetch("/api/state").then((r) => r.json()).then((s) => {
-  items = s.items; labels = s.labels; i = firstUnlabelled(0); show();
+  items = s.items; labels = s.labels; file = s.file; i = firstUnlabelled(0); show();
 }).catch(() => { $("question").textContent = "Couldn't load the clips. Is tools/label.py running?"; });
 </script>
 </body>

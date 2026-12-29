@@ -67,10 +67,13 @@ def test_serves_clips_but_nothing_else(server):
 
 
 def test_agreement_counts_and_kappa(tmp_path, monkeypatch, capsys):
-    import importlib.util, json
+    import importlib.util
+    import json
     spec = importlib.util.spec_from_file_location("agreement", Path(__file__).resolve().parent.parent / "scripts" / "agreement.py")
-    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-    claude = tmp_path / "c.jsonl"; audit = tmp_path / "a.jsonl"
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    claude = tmp_path / "c.jsonl"
+    audit = tmp_path / "a.jsonl"
     rows = [("q", "s1", "yes"), ("q", "s2", "no"), ("q", "s3", "yes"), ("q", "s4", "no")]
     claude.write_text("".join(json.dumps({"query_id": q, "scenario_id": s, "answer": a}) + "\n" for q, s, a in rows))
     person = [("q", "s1", "yes"), ("q", "s2", "no"), ("q", "s3", "no"), ("q", "s4", "unsure"), ("q", "s9", "yes")]
@@ -80,3 +83,25 @@ def test_agreement_counts_and_kappa(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "agreement 2/3 = 67%" in out and "(+1 unsure)" in out and "s3" in out
     assert abs(mod.kappa([("yes", "yes"), ("no", "no")]) - 1.0) < 1e-9
+
+
+def test_other_websites_cannot_post_or_read(server):
+    url, tmp = server
+    body = json.dumps({"query_id": "q1", "scenario_id": "s1", "answer": "yes"}).encode()
+    evil = urllib.request.Request(url + "/api/label", data=body,
+                                  headers={"Content-Type": "application/json", "Origin": "https://evil.example"})
+    form = urllib.request.Request(url + "/api/label", data=body, headers={"Content-Type": "text/plain"})
+    rebind = urllib.request.Request(url + "/api/state", headers={"Host": "evil.example:80"})
+    for req, code in [(evil, 403), (form, 400), (rebind, 403)]:
+        with pytest.raises(urllib.error.HTTPError) as err:
+            urllib.request.urlopen(req)
+        assert err.value.code == code
+    assert not (tmp / "evals" / "labels.jsonl").exists()
+    same = urllib.request.Request(url + "/api/label", data=body,
+                                  headers={"Content-Type": "application/json", "Origin": url})
+    assert urllib.request.urlopen(same).status == 200
+
+
+def test_state_names_the_answer_file(server):
+    url, _ = server
+    assert json.loads(urllib.request.urlopen(url + "/api/state").read())["file"].endswith("labels.jsonl")
