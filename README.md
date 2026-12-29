@@ -224,6 +224,11 @@ are committed before results.
    3 seeds on this much data it isn't proven to cost nothing elsewhere. The round-3 plan also said
    "ship only if all 3 seeds pass", which they didn't; the gate was changed to seed groups after
    that, and PLAN.md explains why.
+6. **A bug fix that didn't ship.** The acceleration input compared speed now (reported) with speed
+   1 s earlier (from positions), which biased it by -0.16 m/s² on average. Fixed and retrained, 3
+   seeds against 3, judged on the 6,245 pool scenarios that no model trained on: 1.3% better
+   overall, but NOT PROVEN SAFE on braking and starting from a stop. So the shipped model keeps the
+   old input, and the fix is behind `--accel reported`.
 
 **A multi-path model** (`scenario_miner/multipath.py`, PyTorch): 6 paths with probabilities, 5 s
 of history, every lane branch (bike lanes for cyclists), the 5 nearest agents, a winner-takes-all
@@ -263,7 +268,6 @@ is what the gate compares, so it doesn't ship.
 - One person audited 40 labels, quickly. A second labeler and a slower 100-clip audit are next.
 - "Unprotected left" can't be known: there's no traffic-light state, so it means a left turn with
   oncoming traffic present.
-- "Ahead" is a straight box in the subject's direction of travel, so it can miss on tight curves.
 - The shipped model makes one prediction and sees no other agents; the multi-path model that does
   hasn't beaten it on the single guess.
 - No published model was run on these same scenarios, so comparisons with the paper are rough.
@@ -271,6 +275,10 @@ is what the gate compares, so it doesn't ship.
   clips Claude marked unsure, which are the hardest ones.
 - Labels are yes/no per clip. Whether a match's start and end times are right isn't checked.
 - The cut-in rule finds 10 matches in 1,508 scenarios, and what it misses hasn't been reviewed.
+- "Ahead" is a straight box along the direction of travel, so it can miss things round a bend. A
+  version that follows the path the car drives was tried (fix #86): over all 1,508 val scenarios it
+  removed 2 queued-behind matches and added none, and one of the two was a labeled true match. It
+  wasn't kept.
 - The LLM part was only tested with local 7-8B models.
 - 1,508 val scenarios is 6% of val.
 
