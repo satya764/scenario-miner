@@ -351,6 +351,7 @@ uv run scenario-miner search "a bus within 10 m of the AV" --data data/val   # n
 uv run scenario-miner gate data/val --champion lane_following \
   --candidate learned:models/seeds/mlp_v1_s0.npz,learned:models/seeds/mlp_v1_s1.npz,learned:models/seeds/mlp_v1_s2.npz
 
+# every trained model behind the results (51 .npz files, 48 MB): https://github.com/satya764/scenario-miner/releases/tag/models-v1
 # the data engine: rebuild the mined model (another 3.2 GB of data)
 bash scripts/fetch_train.sh && bash scripts/fetch_pool.sh
 uv run scenario-miner engine build data/train out/train_set.npz
