@@ -1,11 +1,10 @@
 import numpy as np
 import pytest
+from synth import T, braking_profile, scenario, track, two_lanes
 
-from scenario_miner.data import OBSERVED_STEPS
 from scenario_miner.geometry import LaneIndex
 from scenario_miner.learned import examples, features, fit, predict_track
 from scenario_miner.predict import constant_velocity
-from synth import T, braking_profile, scenario, track, two_lanes
 
 pytest.importorskip("sklearn")
 
@@ -70,3 +69,35 @@ def test_agents_that_never_move_are_not_training_examples():
     s = scenario(track("parked", np.tile([[3.0, 4.0]], (110, 1))), track("f", braking_profile(), category=3), lanes=two_lanes())
     X, Y = examples(s)
     assert len(X) == 1 and Y[0].shape == (24,)
+
+
+def test_fallback_predicts_the_track_asked_about_not_the_focal_one():
+    from scenario_miner.learned import predict_track
+    other = np.full((110, 2), np.nan)
+    other[49] = [500.0, 500.0]  # one observed point: no history, so no features
+    s = scenario(track("f", braking_profile(), category=3), track("o", other))
+    from scenario_miner.geometry import LaneIndex
+    assert features(s, s.tracks["o"], LaneIndex({})) is None  # really takes the fallback path
+    p = predict_track(s, s.tracks["o"], {"net": _Zero(), "sx": _Identity(), "sy": _Identity()})
+    assert np.isfinite(p).all() and np.linalg.norm(p[0] - [500.0, 500.0]) < 2.0
+
+
+def test_saved_model_is_plain_arrays_and_predicts_the_same(tmp_path):
+    from scenario_miner.learned import load, save
+    rng = np.random.default_rng(0)
+    X, Y = rng.normal(size=(300, 6)).astype(np.float32), rng.normal(size=(300, 24)).astype(np.float32)
+    m = fit(X, Y, hidden=(16,), max_iter=20)
+    save(m, tmp_path / "m.npz")
+    np.load(tmp_path / "m.npz", allow_pickle=False)  # no pickled objects inside
+    back = load(str(tmp_path / "m.npz"))
+    a = m["sy"].inverse_transform(m["net"].predict(m["sx"].transform(X[:5])))
+    b = back["sy"].inverse_transform(back["net"].predict(back["sx"].transform(X[:5])))
+    assert np.allclose(a, b, atol=1e-5)
+
+
+def test_pickle_files_are_refused(tmp_path):
+    from scenario_miner.learned import load
+    p = tmp_path / "m.pkl"
+    p.write_bytes(b"not loaded")
+    with pytest.raises(ValueError, match="only .npz"):
+        load(str(p))

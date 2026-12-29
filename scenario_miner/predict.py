@@ -14,16 +14,19 @@ from .geometry import LaneIndex, wrap
 HORIZON = NUM_STEPS - OBSERVED_STEPS  # 60 steps = 6 s
 
 
-def _last_state(s: Scenario):
-    tr = s.focal
+def _last_state(s: Scenario, tr=None):
+    tr = tr or s.focal
     i = OBSERVED_STEPS - 1
     xy, h = tr.xy[i], tr.heading[i]
     v = tr.velocity[i] if not np.isnan(tr.velocity[i]).any() else (tr.xy[i] - tr.xy[i - 1]) * HZ
+    if np.isnan(v).any():  # a single observed point: assume it stays put
+        v = np.zeros(2)
     return tr, i, xy, h, v
 
 
-def constant_velocity(s: Scenario) -> np.ndarray:
-    _, _, xy, _, v = _last_state(s)
+def constant_velocity(s: Scenario, tr=None) -> np.ndarray:
+    """Straight on at the last observed velocity. `tr` defaults to the focal track."""
+    _, _, xy, _, v = _last_state(s, tr)
     steps = np.arange(1, HORIZON + 1)[:, None] / HZ
     return xy + steps * v
 
@@ -78,7 +81,7 @@ def _lane_path(s: Scenario, lane_id: int, start: np.ndarray, length_m: float = 2
         # straightest continuation: smallest heading change from the end of this lane
         end_dir = lanes[cur].centerline[-1] - lanes[cur].centerline[-2]
 
-        def turn(x):
+        def turn(x, end_dir=end_dir):
             c = lanes[x].centerline
             d = c[min(1, len(c) - 1)] - c[0]
             return abs(wrap(np.arctan2(d[1], d[0]) - np.arctan2(end_dir[1], end_dir[0])))
@@ -98,7 +101,8 @@ def errors(s: Scenario, pred: np.ndarray) -> dict[str, float] | None:
     if np.isnan(gt).any() or np.isnan(s.focal.xy[OBSERVED_STEPS - 1]).any():
         return None
     d = np.linalg.norm(pred - gt, axis=1)
-    return {"ade": float(d.mean()), "fde": float(d[-1]), "miss": float(d[-1] > 2.0)}
+    return {"ade": float(d.mean()), "fde": float(d[-1]), "miss": float(d[-1] > 2.0),
+            "miss5": float(d[-1] > 5.0), "miss10": float(d[-1] > 10.0)}
 
 
 from .learned import learned_mlp  # noqa: E402  (needs a trained model file; see learned.py)
@@ -113,4 +117,7 @@ def get_model(name: str):
     if name.startswith("learned:"):
         from .learned import from_file
         return from_file(name[len("learned:"):])
-    raise KeyError(f"unknown model {name!r}: use one of {sorted(MODELS)} or learned:<path>")
+    if name.startswith("multipath:"):
+        from .multipath import from_file as mp
+        return mp(name[len("multipath:"):])
+    raise KeyError(f"unknown model {name!r}: use one of {sorted(MODELS)}, learned:<path> or multipath:<path>")

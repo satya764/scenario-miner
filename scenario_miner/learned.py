@@ -22,8 +22,8 @@ focal track of val scenarios only, so train and test never share a scenario.
 from __future__ import annotations
 
 import argparse
+import json
 import os
-import pickle
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -39,7 +39,7 @@ KNOTS = np.arange(5, HORIZON + 1, 5)  # predict every 0.5 s: steps 5, 10, ..., 6
 LANE_AT = np.array([2.0, 5.0, 10.0, 20.0, 30.0, 45.0, 60.0, 80.0])  # metres along the lane
 TYPES = ["vehicle", "bus", "motorcyclist", "cyclist", "pedestrian"]
 MIN_MOVE_M = 1.0  # skip training agents that move less than this in the whole 11 s
-DEFAULT_MODEL = Path(os.environ.get("SM_MODEL", "models/mlp.pkl"))
+DEFAULT_MODEL = Path(os.environ.get("SM_MODEL", "models/mlp.npz"))
 
 
 def _frame(tr: Track, i: int):
@@ -154,8 +154,7 @@ def train(root: str, out: str, limit: int | None = None, seed: int = 0):
 
     model.update(n_scenarios=n_scen, trained_on=str(root), sklearn_version=sklearn.__version__)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "wb") as f:
-        pickle.dump(model, f)
+    save(model, out)
     print(f"trained on {len(X)} agents from {n_scen} scenarios, {model['epochs']} epochs, "
           f"held-back R^2 {model['best_val_r2']:.3f} -> {out}")
     return model
@@ -179,13 +178,59 @@ def fit(X, Y, seed: int = 0, hidden=(256, 256), max_iter: int = 200, sample_weig
 _cache: dict[str, dict] = {}
 
 
+class _Net:
+    """The trained network as plain arrays: ReLU hidden layers, linear output (what scikit-learn's
+    MLPRegressor computes), so a model file is data only and never runs code when opened."""
+
+    def __init__(self, Ws, bs):
+        self.Ws, self.bs = Ws, bs
+
+    def predict(self, x):
+        for W, b in zip(self.Ws[:-1], self.bs[:-1]):
+            x = np.maximum(x @ W + b, 0.0)
+        return x @ self.Ws[-1] + self.bs[-1]
+
+
+class _Scaler:
+    def __init__(self, mean, scale):
+        self.mean, self.scale = mean, scale
+
+    def transform(self, x):
+        return (x - self.mean) / self.scale
+
+    def inverse_transform(self, x):
+        return x * self.scale + self.mean
+
+
+def save(model: dict, path: str | Path) -> None:
+    """Write weights and scalers to .npz (no pickle)."""
+    net, sx, sy = model["net"], model["sx"], model["sy"]
+    Ws = getattr(net, "coefs_", None) or net.Ws
+    bs = getattr(net, "intercepts_", None) or net.bs
+    meta = {k: v for k, v in model.items() if k not in ("net", "sx", "sy") and isinstance(v, (int, float, str))}
+    arrays = {f"W{k}": w for k, w in enumerate(Ws)} | {f"b{k}": b for k, b in enumerate(bs)}
+    def arr(obj, *names) -> np.ndarray:
+        for n in names:
+            if getattr(obj, n, None) is not None:
+                return np.asarray(getattr(obj, n))
+        raise ValueError(f"scaler has none of {names}")
+    np.savez(path, **arrays, sx_mean=arr(sx, "mean_", "mean"), sx_scale=arr(sx, "scale_", "scale"),
+             sy_mean=arr(sy, "mean_", "mean"), sy_scale=arr(sy, "scale_", "scale"), meta=np.array(json.dumps(meta)))
+
+
 def load(path: str | Path = DEFAULT_MODEL) -> dict:
     path = str(path)
     if path not in _cache:
         if not Path(path).exists():
             raise FileNotFoundError(f"{path} not found: train it with `python -m scenario_miner.learned train ...`")
-        with open(path, "rb") as f:
-            _cache[path] = pickle.load(f)
+        if not path.endswith(".npz"):
+            raise ValueError(f"{path}: only .npz model files are loaded (pickles can run code); "
+                             f"convert one you trust with `python -m scenario_miner.learned convert`")
+        d = np.load(path, allow_pickle=False)
+        n = sum(1 for k in d.files if k.startswith("W"))
+        _cache[path] = {"net": _Net([d[f"W{k}"] for k in range(n)], [d[f"b{k}"] for k in range(n)]),
+                        "sx": _Scaler(d["sx_mean"], d["sx_scale"]), "sy": _Scaler(d["sy_mean"], d["sy_scale"]),
+                        **json.loads(str(d["meta"]))}
     return _cache[path]
 
 
@@ -193,9 +238,9 @@ def predict_track(s: Scenario, tr: Track, model: dict, idx: LaneIndex | None = N
     """(60, 2) predicted world positions for the next 6 s."""
     idx = idx or LaneIndex(s.lanes)
     f = features(s, tr, idx)
-    if f is None:
+    if f is None:  # not enough history to build features: fall back for *this* track
         from .predict import constant_velocity
-        return constant_velocity(s)
+        return constant_velocity(s, tr)
     x, (xy, R, v) = f
     res = model["sy"].inverse_transform(model["net"].predict(model["sx"].transform(x[None])))[0]
     knots = res.reshape(-1, 2) + _cv_knots(float(np.hypot(*v)))
@@ -225,9 +270,17 @@ def main(argv=None):
     t.add_argument("root")
     t.add_argument("out", nargs="?", default=str(DEFAULT_MODEL))
     t.add_argument("--limit", type=int)
+    c = sub.add_parser("convert", help="turn an old pickled model you trust into .npz")
+    c.add_argument("src")
+    c.add_argument("dst")
     a = ap.parse_args(argv)
     if a.cmd == "train":
         train(a.root, a.out, a.limit)
+    elif a.cmd == "convert":
+        import pickle
+        with open(a.src, "rb") as f:
+            save(pickle.load(f), a.dst)
+        print(f"{a.src} -> {a.dst}")
 
 
 if __name__ == "__main__":
