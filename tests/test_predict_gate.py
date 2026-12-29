@@ -1,11 +1,12 @@
 """Prediction baselines on known motion, and the gate's decision rule."""
 
 import numpy as np
-
-from scenario_miner.data import OBSERVED_STEPS, Lane
-from scenario_miner.gate import compare, slice_tags
-from scenario_miner.predict import constant_turn, constant_velocity, errors, lane_following
+import pytest
 from synth import arc, scenario, straight, track
+
+from scenario_miner.data import Lane
+from scenario_miner.gate import GateError, compare, slice_tags, verdict
+from scenario_miner.predict import constant_turn, constant_velocity, errors, lane_following
 
 
 def test_constant_velocity_is_exact_on_a_straight_line():
@@ -70,16 +71,22 @@ def test_gate_ignores_noise_and_tiny_slices():
              "errors": {"a": {"fde": 2.0 + rng.normal(0, 1), "miss": 0.0}, "b": {"fde": 2.0 + rng.normal(0, 1), "miss": 0.0}}}
             for i in range(30)]
     assert not any(r.regressed for r in compare(rows, "a", "b"))
-    assert all(r.name != "turning_left" for r in compare(rows + _rows(5, "turning_left", 1.0, 9.0), "a", "b"))
+    # a slice too small to judge is reported, and the release is not called safe
+    rows2 = compare(rows + _rows(19, "turning_left", 1.0, 20.0), "a", "b")
+    tl = {r.name: r for r in rows2}["turning_left"]
+    assert tl.status == "too few" and not tl.regressed
+    assert verdict(rows2)[1] != 0  # blocked: the 19 bad cases also drag "all" down
 
 
-def test_gate_blocks_more_misses_even_when_mean_error_falls():
-    # The candidate is closer on average but now misses (> 2 m) on 30 of 60 lane changes instead of 10.
+def test_miss_rate_is_reported_but_does_not_decide():
+    # At 2 m every model here misses 86%+ of the time, so the gate decides on error and average
+    # error and only reports miss rates.
     rows = [{"scenario_id": str(i), "tags": ["changing_lanes"],
              "errors": {"a": {"fde": 3.0, "miss": float(i < 10)}, "b": {"fde": 2.5, "miss": float(i < 30)}}}
             for i in range(60)]
     res = {r.name: r for r in compare(rows, "a", "b")}
-    assert res["changing_lanes"].regressed and res["changing_lanes"].why == "miss rate"
+    assert not res["changing_lanes"].regressed
+    assert abs(res["changing_lanes"].candidate_miss - 0.5) < 1e-9
 
 
 def test_gate_allows_a_couple_of_extra_misses_within_noise():
@@ -119,3 +126,33 @@ def test_seed_groups_still_block_a_real_regression():
                   _seed_rows(150, 3, "turning_right", 10.0, shift=2.5, rng=rng, prefix="b"))
     group = {r.name: r for r in compare(rows, ["a0", "a1", "a2"], ["b0", "b1", "b2"])}
     assert group["turning_right"].regressed and group["turning_right"].why == "error"
+
+
+def test_gate_refuses_to_judge_nothing_or_nan():
+    with pytest.raises(GateError, match="no scenarios"):
+        compare([], "a", "b")
+    rows = _rows(30, "braking", 2.0, 2.0)
+    for r in rows:
+        r["errors"]["b"]["fde"] = float("nan")
+    with pytest.raises(GateError, match="non-finite"):
+        compare(rows, "a", "b")
+
+
+def test_gate_says_not_proven_when_it_cannot_tell():
+    # 10% worse on 57 noisy cases: not significant, but a 5% loss can't be ruled out either
+    rng = np.random.default_rng(7)
+    rows = [{"scenario_id": str(i), "tags": ["changing_lanes"],
+             "errors": {"a": {"fde": 9.0 + rng.normal(0, 6), "miss": 0.0}, "b": {"fde": 9.9 + rng.normal(0, 6), "miss": 0.0}}}
+            for i in range(57)]
+    rows += [{"scenario_id": f"x{i}", "tags": [], "errors": {"a": {"fde": 5.0, "miss": 0.0}, "b": {"fde": 4.0, "miss": 0.0}}} for i in range(300)]
+    res = {r.name: r for r in compare(rows, "a", "b")}
+    assert res["changing_lanes"].status in ("not proven", "regression")
+    assert verdict(list(res.values()))[1] != 0
+
+
+def test_clear_improvement_everywhere_passes():
+    rows = [{"scenario_id": str(i), "tags": ["turning_left"], "errors": {"a": {"fde": 10.0 + (i % 5), "miss": 1.0}, "b": {"fde": 6.0 + (i % 5), "miss": 0.0}}}
+            for i in range(100)]
+    rows = [dict(r, tags=list(__import__("scenario_miner.gate", fromlist=["SLICES"]).SLICES)) for r in rows]
+    res = compare(rows, "a", "b")
+    assert verdict(res)[1] == 0, [(r.name, r.status) for r in res]
