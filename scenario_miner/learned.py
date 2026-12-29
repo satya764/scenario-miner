@@ -74,7 +74,24 @@ def _lane_points(s: Scenario, idx: LaneIndex, tr: Track, i: int):
     return pts, bool(s.lanes[int(lane[0])].is_intersection)
 
 
-def features(s: Scenario, tr: Track, idx: LaneIndex, i: int = OBSERVED_STEPS - 1):
+# How the acceleration input is computed. "mixed" (every model before round 7, mlp_v1 included):
+# speed now from the reported velocity, speed 1 s earlier from positions. "reported": both from the
+# reported velocity, positions only where it's missing (fix #74). A model records which it was
+# trained with; a model that records nothing is "mixed". The default stays "mixed" because that's
+# what the shipped model uses: "reported" was gated against it in round 7 (evals/engine/PLAN.md)
+# and came out NOT PROVEN SAFE, so it didn't replace it. Pass --accel reported to train with it.
+ACCEL = "mixed"
+
+
+def _speed_at(tr: Track, i: int, fallback) -> float:
+    v = tr.velocity[i]
+    if np.isnan(v).any():
+        ok = not np.isnan(tr.xy[i]).any() and not np.isnan(tr.xy[i - 1]).any()
+        v = (tr.xy[i] - tr.xy[i - 1]) * HZ if ok else fallback
+    return float(np.hypot(*v))
+
+
+def features(s: Scenario, tr: Track, idx: LaneIndex, i: int = OBSERVED_STEPS - 1, accel_from: str = ACCEL):
     """Feature vector for agent `tr` at step i, plus the frame used, or None if unusable."""
     hist = tr.xy[i - HIST + 1:i + 1]
     if np.isnan(tr.xy[i]).any() or np.isnan(tr.xy[i - 1]).any():
@@ -91,8 +108,14 @@ def features(s: Scenario, tr: Track, idx: LaneIndex, i: int = OBSERVED_STEPS - 1
     xy, R, v = _frame(tr, i)
     h_agent = _to_agent(hist, xy, R)
     speed = float(np.hypot(*v))
-    v_prev = (tr.xy[i - 10] - tr.xy[i - 11]) * HZ if not np.isnan(tr.xy[i - 11]).any() and not np.isnan(tr.xy[i - 10]).any() else v
-    accel = (speed - float(np.hypot(*v_prev))) / 1.0
+    if accel_from == "reported":
+        accel = speed - _speed_at(tr, i - 10, v)  # over 1 s
+    elif accel_from == "mixed":
+        prev_ok = not np.isnan(tr.xy[i - 11]).any() and not np.isnan(tr.xy[i - 10]).any()
+        v_prev = (tr.xy[i - 10] - tr.xy[i - 11]) * HZ if prev_ok else v
+        accel = (speed - float(np.hypot(*v_prev))) / 1.0
+    else:
+        raise ValueError(f"unknown accel_from {accel_from!r}")
     hh = tr.heading[i - 10:i + 1]
     yaw = float(wrap(hh[-1] - hh[0])) if not np.isnan(hh[[0, -1]]).any() and speed > 1.0 else 0.0
     lane_pts, in_int = _lane_points(s, idx, tr, i)
@@ -109,11 +132,12 @@ def _cv_knots(v_agent_speed: float) -> np.ndarray:
     return np.stack([KNOTS / HZ * v_agent_speed, np.zeros(len(KNOTS))], axis=1)
 
 
-def _examples(scenario_dir: str):
-    return examples(load_scenario(scenario_dir))
+def _examples(job: tuple[str, str]):
+    scenario_dir, accel_from = job
+    return examples(load_scenario(scenario_dir), accel_from=accel_from)
 
 
-def examples(s: Scenario, with_ids: bool = False):
+def examples(s: Scenario, with_ids: bool = False, accel_from: str = ACCEL):
     """Training pairs from every fully observed agent that moves at all."""
     idx = LaneIndex(s.lanes)
     X, Y, ids = [], [], []
@@ -124,7 +148,7 @@ def examples(s: Scenario, with_ids: bool = False):
             continue
         if np.nanmax(np.linalg.norm(tr.xy - tr.xy[i], axis=1)) < MIN_MOVE_M:
             continue
-        f = features(s, tr, idx, i)
+        f = features(s, tr, idx, i, accel_from)
         if f is None:
             continue
         x, (xy, R, v) = f
@@ -135,11 +159,11 @@ def examples(s: Scenario, with_ids: bool = False):
     return (X, Y, ids) if with_ids else (X, Y)
 
 
-def build_dataset(root: str, limit: int | None = None):
+def build_dataset(root: str, limit: int | None = None, accel_from: str = ACCEL):
     dirs = [str(d) for d in scenario_dirs(root)][:limit]
     X, Y = [], []
     with ProcessPoolExecutor(os.cpu_count() or 2) as ex:
-        for n, (x, y) in enumerate(ex.map(_examples, dirs, chunksize=8), 1):
+        for n, (x, y) in enumerate(ex.map(_examples, [(d, accel_from) for d in dirs], chunksize=8), 1):
             X += x
             Y += y
             if n % 500 == 0:
@@ -147,12 +171,12 @@ def build_dataset(root: str, limit: int | None = None):
     return np.array(X), np.array(Y), len(dirs)
 
 
-def train(root: str, out: str, limit: int | None = None, seed: int = 0):
-    X, Y, n_scen = build_dataset(root, limit)
+def train(root: str, out: str, limit: int | None = None, seed: int = 0, accel_from: str = ACCEL):
+    X, Y, n_scen = build_dataset(root, limit, accel_from)
     model = fit(X, Y, seed)
     import sklearn
 
-    model.update(n_scenarios=n_scen, trained_on=str(root), sklearn_version=sklearn.__version__)
+    model.update(n_scenarios=n_scen, trained_on=str(root), sklearn_version=sklearn.__version__, accel_from=accel_from)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     save(model, out)
     print(f"trained on {len(X)} agents from {n_scen} scenarios, {model['epochs']} epochs, "
@@ -237,7 +261,7 @@ def load(path: str | Path = DEFAULT_MODEL) -> dict:
 def predict_track(s: Scenario, tr: Track, model: dict, idx: LaneIndex | None = None) -> np.ndarray:
     """(60, 2) predicted world positions for the next 6 s."""
     idx = idx or LaneIndex(s.lanes)
-    f = features(s, tr, idx)
+    f = features(s, tr, idx, accel_from=model.get("accel_from", "mixed"))
     if f is None:  # not enough history to build features: fall back for *this* track
         from .predict import constant_velocity
         return constant_velocity(s, tr)
@@ -270,12 +294,14 @@ def main(argv=None):
     t.add_argument("root")
     t.add_argument("out", nargs="?", default=str(DEFAULT_MODEL))
     t.add_argument("--limit", type=int)
+    t.add_argument("--accel", choices=("mixed", "reported"), default=ACCEL,
+                   help="acceleration input (fix #74): 'mixed' is the shipped model's, see PLAN.md round 7")
     c = sub.add_parser("convert", help="turn an old pickled model you trust into .npz")
     c.add_argument("src")
     c.add_argument("dst")
     a = ap.parse_args(argv)
     if a.cmd == "train":
-        train(a.root, a.out, a.limit)
+        train(a.root, a.out, a.limit, accel_from=a.accel)
     elif a.cmd == "convert":
         import pickle
         with open(a.src, "rb") as f:

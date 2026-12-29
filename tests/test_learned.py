@@ -101,3 +101,17 @@ def test_pickle_files_are_refused(tmp_path):
     p.write_bytes(b"not loaded")
     with pytest.raises(ValueError, match="only .npz"):
         load(str(p))
+
+
+def test_old_models_keep_the_old_acceleration_input():
+    """Fix #74 must not change what an already-saved model sees."""
+    from synth import straight
+    tr = track("1", straight(10.0))  # positions say 10 m/s throughout
+    tr.velocity[:] = [12.0, 0.0]  # the reported velocity says 12 m/s
+    s = scenario(tr, lanes=two_lanes())
+    idx = LaneIndex(s.lanes)
+    k = 2 * 20 + 1  # 20 history points, then speed, then acceleration
+    mixed = features(s, tr, idx, accel_from="mixed")[0]
+    reported = features(s, tr, idx, accel_from="reported")[0]
+    assert mixed[k] == pytest.approx(2.0)  # 12 now minus 10 from positions: a made-up 2 m/s^2
+    assert reported[k] == pytest.approx(0.0)

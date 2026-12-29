@@ -146,3 +146,29 @@ stays the shipped model.** Best of 6 on the selection scenarios, 3 seeds: minFDE
 miss rate 52-56%; single guess 8.12-8.18 m. The multi-path model is good at covering what might
 happen and not yet better at the single best guess, which is what the gate and the baselines
 compare. No more model rounds on these selection scenarios; a next round needs fresh ones.
+
+# Round 7 plan (fix #74), written before any round-7 code or result
+
+The learned model's acceleration input mixes two sources: speed now from the reported velocity,
+speed 1 s earlier from positions. New recipe: both from the reported velocity (positions only
+where the velocity is missing). Everything else stays as mlp_v1's recipe.
+
+- Old recipe: control_s0, s1, s2, converted to .npz. (Corrected before any result: these were
+  trained on all 6,340 train scenarios, 43,606 agents, not train minus the selection scenarios.)
+- New recipe: the same 6,340 scenarios and seeds 0, 1, 2, inputs rebuilt with the fix.
+- Judged on the 6,245 pool scenarios. The selection scenarios are used up (round 6); the pool has
+  never been used to judge a prediction model, and none of these models trained on it.
+- Rule: the new recipe replaces the old only if the gate says PASSED, 3 seeds against 3. If it
+  does, its seed-0 model (trained like mlp_v1: all 6,340 train scenarios, seed 0) is gated once
+  against mlp_v1 on val; it ships only if that also says PASSED. Otherwise mlp_v1 stays, and models
+  saved without the new setting keep reading the old input, so nothing already saved changes.
+
+## Round 7 result
+
+The fixed input changes only the acceleration column (same 43,606 agents). The old mixed input
+averaged -0.16 m/s² across agents, a bias from comparing two speed sources; the fixed one 0.05.
+On the 6,245 pool scenarios (5,504 scored), 3 seeds against 3: overall 8.29 to 8.19 m (-1.3%),
+high speed -5.6%, neither significant; **NOT PROVEN SAFE** on braking and stopped_2s. By the rule,
+it doesn't replace the old recipe and isn't gated against mlp_v1 on val. **mlp_v1 stays.** The code
+keeps "mixed" as the default so the README commands rebuild the shipped model, and old models read
+their old input (checked: mlp_v1 still scores 8.76 m on val). `--accel reported` trains the fixed one.

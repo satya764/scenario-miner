@@ -32,7 +32,7 @@ import numpy as np
 from .data import OBSERVED_STEPS, load_scenario, scenario_dirs
 from .functions import Context
 from .gate import SLICES
-from .learned import examples, fit, save
+from .learned import ACCEL, examples, fit, save
 from .program import _eval
 
 ALL = {"block": "either", "a": {"block": "objects", "category": "any_road_user"},
@@ -65,9 +65,10 @@ def weakest(results: list[dict], model: str, min_n: int = 20) -> tuple[str, floa
     return best
 
 
-def _tagged(scenario_dir: str):
+def _tagged(job: tuple[str, str]):
+    scenario_dir, accel_from = job
     s = load_scenario(scenario_dir)
-    X, Y, ids = examples(s, with_ids=True)
+    X, Y, ids = examples(s, with_ids=True, accel_from=accel_from)
     if not X:
         return [], [], [], []
     ctx = Context(s)
@@ -76,11 +77,11 @@ def _tagged(scenario_dir: str):
     return X, Y, tags, [s.scenario_id] * len(X)
 
 
-def build(root: str, out: str):
+def build(root: str, out: str, accel_from: str = ACCEL):
     dirs = [str(d) for d in scenario_dirs(root)]
     X, Y, T, S = [], [], [], []
     with ProcessPoolExecutor(os.cpu_count() or 2) as ex:
-        for n, (x, y, t, sid) in enumerate(ex.map(_tagged, dirs, chunksize=8), 1):
+        for n, (x, y, t, sid) in enumerate(ex.map(_tagged, [(d, accel_from) for d in dirs], chunksize=8), 1):
             X += x
             Y += y
             T += t
@@ -90,7 +91,7 @@ def build(root: str, out: str):
     Xa, Ya, Ta = np.array(X, np.float32), np.array(Y, np.float32), np.array(T, bool)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out, X=Xa, Y=Ya, tags=Ta, names=np.array(NAMES), n_scenarios=len(dirs),
-                        scenario=np.array(S))
+                        scenario=np.array(S), accel_from=np.array(accel_from))
     print(f"{len(Xa)} agents from {len(dirs)} scenarios -> {out}")
     for k, name in enumerate(NAMES):
         print(f"  {name:18s} {int(Ta[:, k].sum()):6d} agents ({Ta[:, k].mean():.1%})")
@@ -116,12 +117,15 @@ def mine(pool: str, slice_name: str, out: str, random_like: str | None = None, s
 def merge(base: str, pool: str, ids_file: str, out: str):
     """Training set = every base example + the pool examples from the listed scenarios."""
     b, p = np.load(base), np.load(pool)
+    kinds = {str(x["accel_from"]) if "accel_from" in x.files else "mixed" for x in (b, p)}
+    if len(kinds) > 1:
+        raise ValueError(f"{base} and {pool} were built with different acceleration inputs {sorted(kinds)}; rebuild one")
     ids = Path(ids_file).read_text().split()
     m = np.isin(p["scenario"], ids)
     S = np.concatenate([b["scenario"], p["scenario"][m]])
     np.savez_compressed(out, X=np.concatenate([b["X"], p["X"][m]]), Y=np.concatenate([b["Y"], p["Y"][m]]),
                         tags=np.concatenate([b["tags"], p["tags"][m]]), names=b["names"],
-                        n_scenarios=len(set(S)), scenario=S)
+                        n_scenarios=len(set(S)), scenario=S, accel_from=np.array(kinds.pop()))
     print(f"{len(S)} agents from {len(set(S))} scenarios -> {out}")
 
 
@@ -145,7 +149,9 @@ def train(dataset: str, out: str, upweight: list[str] | None = None, factor: flo
     model = fit(X, Y, seed=seed, sample_weight=w)
     import sklearn
 
-    model.update(n_scenarios=n_scen, trained_on=str(dataset), upweight=",".join(upweight or []),
+    # a dataset built before round 7 has no accel_from: its inputs are the old "mixed" kind
+    accel_from = str(d["accel_from"]) if "accel_from" in d.files else "mixed"
+    model.update(n_scenarios=n_scen, trained_on=str(dataset), upweight=",".join(upweight or []), accel_from=accel_from,
                  factor=factor if upweight else 1.0, seed=seed, sklearn_version=sklearn.__version__)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     save(model, out)
@@ -161,6 +167,8 @@ def main(argv=None):
     b = sub.add_parser("build")
     b.add_argument("root")
     b.add_argument("out")
+    b.add_argument("--accel", choices=("mixed", "reported"), default=ACCEL,
+                   help="acceleration input (fix #74): 'mixed' is the shipped model's, see PLAN.md round 7")
     m = sub.add_parser("mine")
     m.add_argument("pool")
     m.add_argument("slice", choices=NAMES)
@@ -184,7 +192,7 @@ def main(argv=None):
         name, err, overall = weakest(results, a.model)
         print(f"weakest slice for {a.model}: {name} ({err:.2f} m vs {overall:.2f} m overall)")
     elif a.cmd == "build":
-        build(a.root, a.out)
+        build(a.root, a.out, a.accel)
     elif a.cmd == "mine":
         mine(a.pool, a.slice, a.out, a.random_like)
     elif a.cmd == "merge":
