@@ -1,0 +1,367 @@
+{
+ "model": "qwen3:8b",
+ "prompt_hash": "0e1ba71e4247ab75",
+ "translations": [
+  {
+   "question": "The AV drives faster than 15 m/s",
+   "program": {
+    "block": "speed_between",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "low": 15,
+    "high": 60
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The self-driving car is stopped at an intersection",
+   "program": {
+    "block": "stationary",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_speed": 0.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A motorcyclist comes within 10 m of the AV",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "motorcyclist"
+    },
+    "related": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_dist": 10
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A bus is directly ahead of the self-driving car",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "bus"
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV brakes hard after another car cuts in front of it",
+   "program": {
+    "block": "then",
+    "first": {
+     "block": "cut_in",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "related": {
+      "block": "objects",
+      "category": "vehicle"
+     },
+     "max_dist": 25
+    },
+    "second": {
+     "block": "braking",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "min_decel": 3.0
+    },
+    "max_gap": 3.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A cyclist rides ahead of the AV in its lane",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "cyclist"
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The self-driving car turns right at an intersection",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "turning",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "direction": "right"
+    },
+    "b": {
+     "block": "at_intersection",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A pedestrian walks within 5 m of the AV",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "max_dist": 5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "Construction cones or barriers are within 10 m of the self-driving car",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "construction"
+    },
+    "max_dist": 10
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A parked bicycle is near the AV",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "riderless_bicycle"
+    },
+    "related": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_dist": 10
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV accelerates hard from a stop",
+   "program": {
+    "block": "accelerating",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "min_accel": 2.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "Another vehicle brakes hard right in front of the AV",
+   "program": {
+    "block": "braking",
+    "of": {
+     "block": "in_front_of",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "related": {
+      "block": "objects",
+      "category": "vehicle"
+     },
+     "max_dist": 20,
+     "lateral": 2.0
+    },
+    "min_decel": 3.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The self-driving car stays stopped for more than 5 seconds",
+   "program": {
+    "block": "stationary",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_speed": 0.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A vehicle drives toward the AV from the opposite direction",
+   "program": {
+    "block": "oncoming",
+    "of": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "related": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_dist": 40
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV changes lanes while driving faster than 10 m/s",
+   "program": {
+    "block": "changing_lanes",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "any"
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A pedestrian is standing still in the road",
+   "program": {
+    "block": "stationary",
+    "of": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "max_speed": 0.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A car behind the AV is close, within 10 m",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "max_dist": 10
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A bus stops in front of the self-driving car",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "bus"
+     }
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV slows down while someone crosses in front of it at a crosswalk",
+   "program": {
+    "block": "then",
+    "first": {
+     "block": "in_front_of",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "related": {
+      "block": "in_crosswalk",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      }
+     },
+     "max_dist": 20,
+     "lateral": 2.0
+    },
+    "second": {
+     "block": "braking",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "min_decel": 2.0
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A cyclist crosses in front of the self-driving car",
+   "program": {
+    "block": "crossing_path",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "cyclist"
+    },
+    "max_dist": 25
+   },
+   "unsupported": null,
+   "error": null
+  }
+ ]
+}

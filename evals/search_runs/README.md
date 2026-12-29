@@ -24,3 +24,38 @@ while making them. The fixes, all made from the first qwen3-8b run:
 Still wrong after the fixes: "the AV is behind a stopped car" is often written as
 behind(of=AV, related=car), which means the car is behind the AV; and unprotected left turns
 often drop the oncoming-traffic part. `latest.json` (used by CI) is qwen3-8b-after.
+
+## Prompt v3 (2026-12-28)
+
+The first new-question and unsupported sets (run with v2: `*-new-before`, `*-unsupported-before`)
+showed two failures: conditions dropped from the program, and programs written for questions the
+data can't answer. v3 (`SEARCH_PROMPT=v3`, the default) adds rules for both. A second set of each
+was written before v3 and never used to tune it.
+
+| set | v2 | v3 |
+|---|---|---|
+| new set 1 (tuned on): agree / found / valid | 44% / 97% / 20 | 70% / 98% / 20 |
+| unsupported set 1 (tuned on) | 8 of 20 | 19 of 20 |
+| new set 2 (held out): agree / found / valid | 65% / 90% / 10 | 67% / 96% / 10 |
+| unsupported set 2 (held out) | 3 of 12 | 7 of 12 |
+| 24 held-out phrasings, all labels: prec / recall / valid | 84% / 94% / 24 | 83% / 70% / 22 |
+| 36 original phrasings, all labels: prec / recall / valid | 82% / 76% / 32 | 83% / 79% / 34 |
+
+The older `-after` runs (prompt before this session's block changes) scored 83% / 91% / 24 and
+83% / 80% / 33 on the same labels, but blocks changed since then, so they don't isolate v3.
+
+Decision rule, written before the v2 runs on the 24 and 36 phrasings were made: the 24 held-out
+phrasings decide. v3 stays the default only if its precision and recall there are each no more than
+3 points below v2's. Otherwise v2 goes back as the default and v3's better refusals are reported as
+a trade-off that wasn't worth its cost.
+
+Result: v3's recall on the 24 held-out phrasings is 24 points below v2's, so v2 is the default
+again (`qwen3-8b-v2.json`, `qwen3-8b-holdout-v2.json`; CI re-scores the second). v3 lost mostly by
+refusing or garbling questions v2 answers ("person walking on the roadway where there is no
+crosswalk" was refused as "the data has no pedestrians"). So on the held-out set the system still writes programs for
+about 3 in 4 questions the data can't answer, and on new questions about 1 in 3 of its matches
+disagree with the reference program, mostly because it drops a condition. Both are open.
+
+Seen in both prompts: "the AV is waiting behind a stopped car" is sometimes written as
+behind(of: AV, related: car), which means the car is behind the AV. The block description needs to
+say this, but changing it changes the prompt, so it waits for the next round of runs.

@@ -1,0 +1,164 @@
+{
+ "model": "qwen3:8b",
+ "prompt_hash": "0e1ba71e4247ab75",
+ "translations": [
+  {
+   "question": "The AV stops for a flashing yellow light",
+   "program": null,
+   "unsupported": "The blocks cannot express traffic light states or intentions.",
+   "error": null
+  },
+  {
+   "question": "A truck towing a trailer passes the AV",
+   "program": {
+    "block": "moving",
+    "of": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "min_speed": 0.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A cyclist signals a left turn with their arm",
+   "program": null,
+   "unsupported": "The blocks cannot detect or interpret signaling actions by cyclists.",
+   "error": null
+  },
+  {
+   "question": "The AV drives on a gravel road",
+   "program": {
+    "block": "on_road",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "margin": 1.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A pedestrian with a stroller crosses",
+   "program": {
+    "block": "in_crosswalk",
+    "of": {
+     "block": "objects",
+     "category": "pedestrian"
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A fire truck with lights on is ahead of the AV",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "Fog makes the road hard to see",
+   "program": null,
+   "unsupported": "The blocks cannot express visibility or weather conditions.",
+   "error": null
+  },
+  {
+   "question": "A car runs a stop sign in front of the AV",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "vehicle"
+     }
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A delivery van double-parks ahead",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "bus"
+     }
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "Someone in a wheelchair crosses the street",
+   "program": {
+    "block": "in_crosswalk",
+    "of": {
+     "block": "objects",
+     "category": "pedestrian"
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A deer stands at the side of the road",
+   "program": {
+    "block": "on_road",
+    "of": {
+     "block": "objects",
+     "category": "any_road_user"
+    },
+    "margin": 1.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV drives past a school zone sign",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "construction"
+    },
+    "max_dist": 10
+   },
+   "unsupported": null,
+   "error": null
+  }
+ ]
+}

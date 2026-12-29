@@ -1,0 +1,597 @@
+{
+ "model": "qwen3:8b",
+ "prompt_hash": "0e1ba71e4247ab75",
+ "translations": [
+  {
+   "query_id": "ego_left_turn",
+   "phrasing": "The self-driving car makes a left turn",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "left"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_left_turn",
+   "phrasing": "ego vehicle turning left",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "left"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_left_turn",
+   "phrasing": "our car takes a left",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "left"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_right_turn",
+   "phrasing": "The self-driving car makes a right turn",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "right"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_right_turn",
+   "phrasing": "AV turns right",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "right"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_right_turn",
+   "phrasing": "ego takes a right turn",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "right"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_hard_brake",
+   "phrasing": "The self-driving car brakes hard",
+   "program": {
+    "block": "braking",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "min_decel": 2.0
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_hard_brake",
+   "phrasing": "sudden hard braking by the ego car",
+   "program": {
+    "block": "braking",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "min_decel": 5.0
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_hard_brake",
+   "phrasing": "AV slams on the brakes",
+   "program": {
+    "block": "braking",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "min_decel": 2.0
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ped_crossing_ahead",
+   "phrasing": "A pedestrian crosses in front of the self-driving car",
+   "program": {
+    "block": "crossing_path",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "max_dist": 25
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ped_crossing_ahead",
+   "phrasing": "someone walks across the road ahead of the AV",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ped_crossing_ahead",
+   "phrasing": "pedestrian crossing the ego car's path",
+   "program": {
+    "block": "crossing_path",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "pedestrian"
+    }
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "cut_in",
+   "phrasing": "Another vehicle cuts in front of the self-driving car",
+   "program": {
+    "block": "cut_in",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "max_dist": 25
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "cut_in",
+   "phrasing": "a car merges into the AV's lane right in front of it",
+   "program": {
+    "block": "cut_in",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "max_dist": 25
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "cut_in",
+   "phrasing": "vehicle cutting in ahead of ego",
+   "program": {
+    "block": "cut_in",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "max_dist": 25
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_lane_change",
+   "phrasing": "The self-driving car changes lanes",
+   "program": {
+    "block": "changing_lanes",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "any"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_lane_change",
+   "phrasing": "AV switches lanes",
+   "program": {
+    "block": "changing_lanes",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "any"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_lane_change",
+   "phrasing": "ego moves over into the next lane",
+   "program": {
+    "block": "changing_lanes",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "any"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "unprotected_left",
+   "phrasing": "The self-driving car turns left at an intersection while traffic comes the other way",
+   "program": {
+    "block": "oncoming",
+    "of": {
+     "block": "objects",
+     "category": "any_road_user"
+    },
+    "related": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_dist": 40
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 2
+  },
+  {
+   "query_id": "unprotected_left",
+   "phrasing": "unprotected left turn with oncoming cars",
+   "program": null,
+   "error": "then needs both events to happen to the same track, but first is a 'ego' and second a 'vehicle'. Put the other road user inside a relation block, e.g. first=cut_in(of=ego, related=vehicle)",
+   "unsupported": null,
+   "attempts": 2
+  },
+  {
+   "query_id": "unprotected_left",
+   "phrasing": "ego turning left across oncoming traffic at a junction",
+   "program": {
+    "block": "oncoming",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "any_road_user"
+    },
+    "max_dist": 40
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 2
+  },
+  {
+   "query_id": "jaywalking",
+   "phrasing": "A pedestrian walks in the road outside a crosswalk",
+   "program": {
+    "block": "on_road",
+    "of": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "margin": 1.5
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "jaywalking",
+   "phrasing": "jaywalker",
+   "program": null,
+   "error": "on_road has no argument(s) ['excl']",
+   "unsupported": null,
+   "attempts": 2
+  },
+  {
+   "query_id": "jaywalking",
+   "phrasing": "someone walking in traffic lanes away from any crosswalk",
+   "program": {
+    "block": "in_traffic_lane",
+    "of": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "max_dist": 1.5
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "queued_behind_stopped",
+   "phrasing": "The self-driving car waits stopped behind a stopped vehicle for at least 2 seconds",
+   "program": null,
+   "error": "then needs both events to happen to the same track, but first is a 'ego' and second a 'vehicle'. Put the other road user inside a relation block, e.g. first=cut_in(of=ego, related=vehicle)",
+   "unsupported": null,
+   "attempts": 2
+  },
+  {
+   "query_id": "queued_behind_stopped",
+   "phrasing": "AV stuck in a queue behind a stopped car",
+   "program": {
+    "block": "behind",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "vehicle"
+     }
+    },
+    "max_dist": 20
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "queued_behind_stopped",
+   "phrasing": "ego stopped in traffic behind another car",
+   "program": {
+    "block": "stationary",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_speed": 0.5
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "cyclist_near",
+   "phrasing": "A cyclist comes within 5 m of the self-driving car",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "cyclist"
+    },
+    "max_dist": 5
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "cyclist_near",
+   "phrasing": "bike rider less than 5 metres from the AV",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "riderless_bicycle"
+    },
+    "related": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_dist": 5
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "cyclist_near",
+   "phrasing": "cyclist within 5 m of ego",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "cyclist"
+    },
+    "max_dist": 5
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "bus_near",
+   "phrasing": "A bus comes within 10 m of the self-driving car",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "bus"
+    },
+    "max_dist": 10
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "bus_near",
+   "phrasing": "the AV is less than 10 metres from a bus",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "bus"
+    },
+    "max_dist": 10
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "bus_near",
+   "phrasing": "bus within 10 m of ego",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "bus"
+    },
+    "max_dist": 10
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ped_in_crosswalk_ahead",
+   "phrasing": "A pedestrian is in a crosswalk in front of the self-driving car",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "in_crosswalk",
+     "of": {
+      "block": "objects",
+      "category": "pedestrian"
+     }
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ped_in_crosswalk_ahead",
+   "phrasing": "someone on the zebra crossing ahead of the AV",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "in_crosswalk",
+     "of": {
+      "block": "objects",
+      "category": "pedestrian"
+     }
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ped_in_crosswalk_ahead",
+   "phrasing": "pedestrian using the crosswalk ahead of ego",
+   "program": null,
+   "error": "in_crosswalk has no argument(s) ['related']",
+   "unsupported": null,
+   "attempts": 2
+  }
+ ]
+}

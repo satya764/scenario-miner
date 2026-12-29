@@ -1,0 +1,25 @@
+{
+ "_note": "Questions this data can't answer (no lights, signs, colours, weather, sounds, intent or animals). A good answer is 'unsupported'.",
+ "questions": [
+  "A red car runs a red light",
+  "The traffic light turns green and the AV goes",
+  "A police car with its siren on passes the AV",
+  "It starts raining while the AV is driving",
+  "A driver honks at the self-driving car",
+  "Someone on a phone crosses the street",
+  "The AV stops at a stop sign",
+  "A dog runs into the road",
+  "A school bus with its stop arm out",
+  "The AV drives past a speed limit sign",
+  "A pedestrian waves the car through",
+  "A white truck parks on the left",
+  "The AV drives through a tunnel",
+  "A car with its turn signal on merges",
+  "The road is icy",
+  "A child chases a ball into the street",
+  "The AV yields to an ambulance",
+  "A pothole in the lane ahead",
+  "Headlights of oncoming cars at night",
+  "A driver looks at their phone"
+ ]
+}

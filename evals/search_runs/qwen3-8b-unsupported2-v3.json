@@ -1,0 +1,132 @@
+{
+ "model": "qwen3:8b",
+ "prompt_hash": "ef2ccbea12b2657d",
+ "translations": [
+  {
+   "question": "The AV stops for a flashing yellow light",
+   "program": null,
+   "unsupported": "the data has no traffic lights or signs",
+   "error": null
+  },
+  {
+   "question": "A truck towing a trailer passes the AV",
+   "program": {
+    "block": "changing_lanes",
+    "of": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "direction": "any"
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A cyclist signals a left turn with their arm",
+   "program": null,
+   "unsupported": "the data has no turn signals, vehicle lights or sirens",
+   "error": null
+  },
+  {
+   "question": "The AV drives on a gravel road",
+   "program": null,
+   "unsupported": "the data has no road surface information",
+   "error": null
+  },
+  {
+   "question": "A pedestrian with a stroller crosses",
+   "program": {
+    "block": "crossing_path",
+    "of": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "related": {
+     "block": "objects",
+     "category": "any_road_user"
+    },
+    "max_dist": 25
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A fire truck with lights on is ahead of the AV",
+   "program": null,
+   "unsupported": "the data has no vehicle types besides bus, and no sounds",
+   "error": null
+  },
+  {
+   "question": "Fog makes the road hard to see",
+   "program": null,
+   "unsupported": "the data has no weather or visibility information",
+   "error": null
+  },
+  {
+   "question": "A car runs a stop sign in front of the AV",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "vehicle"
+     }
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A delivery van double-parks ahead",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "vehicle"
+     }
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "Someone in a wheelchair crosses the street",
+   "program": {
+    "block": "in_crosswalk",
+    "of": {
+     "block": "objects",
+     "category": "any_road_user"
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A deer stands at the side of the road",
+   "program": null,
+   "unsupported": "the data has no animals",
+   "error": null
+  },
+  {
+   "question": "The AV drives past a school zone sign",
+   "program": null,
+   "unsupported": "the data has no road features besides cones, barriers and signs placed on the road",
+   "error": null
+  }
+ ]
+}

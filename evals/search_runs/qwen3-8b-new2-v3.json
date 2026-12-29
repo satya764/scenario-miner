@@ -1,0 +1,245 @@
+{
+ "model": "qwen3:8b",
+ "prompt_hash": "ef2ccbea12b2657d",
+ "translations": [
+  {
+   "question": "The AV turns left while going faster than 8 m/s",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "turning",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "direction": "left"
+    },
+    "b": {
+     "block": "speed_between",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "low": 8,
+     "high": 60
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A pedestrian stands still in a crosswalk for at least 3 seconds",
+   "program": {
+    "block": "for_at_least",
+    "seconds": 3,
+    "of": {
+     "block": "both",
+     "a": {
+      "block": "stationary",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      }
+     },
+     "b": {
+      "block": "in_crosswalk",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      }
+     }
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The self-driving car brakes hard at an intersection",
+   "program": null,
+   "unsupported": null,
+   "error": "braking has no argument(s) ['and']"
+  },
+  {
+   "question": "A bus is behind the AV within 15 m",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "bus"
+    },
+    "max_dist": 15
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV stays stopped for at least 4 seconds with a pedestrian within 10 m",
+   "program": {
+    "block": "for_at_least",
+    "seconds": 4,
+    "of": {
+     "block": "both",
+     "a": {
+      "block": "stationary",
+      "of": {
+       "block": "objects",
+       "category": "ego"
+      }
+     },
+     "b": {
+      "block": "near",
+      "of": {
+       "block": "objects",
+       "category": "ego"
+      },
+      "related": {
+       "block": "objects",
+       "category": "pedestrian"
+      },
+      "max_dist": 10
+     }
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A cyclist rides in a traffic lane faster than 5 m/s",
+   "program": {
+    "block": "speed_between",
+    "of": {
+     "block": "objects",
+     "category": "cyclist"
+    },
+    "low": 5,
+    "high": 60
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV changes lanes to the left at an intersection",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "changing_lanes",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "direction": "left"
+    },
+    "b": {
+     "block": "at_intersection",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A moving vehicle is within 3 m of a pedestrian",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "related": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "max_dist": 3
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV accelerates hard right after being stopped",
+   "program": {
+    "block": "then",
+    "first": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    },
+    "second": {
+     "block": "accelerating",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "min_accel": 2.5
+    },
+    "max_gap": 3.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A motorcyclist drives toward the AV from the opposite direction",
+   "program": {
+    "block": "oncoming",
+    "of": {
+     "block": "objects",
+     "category": "motorcyclist"
+    },
+    "related": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_dist": 40
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A pedestrian walks on the road for at least 2 seconds, not in a crosswalk",
+   "program": {
+    "block": "for_at_least",
+    "seconds": 2,
+    "of": {
+     "block": "both",
+     "a": {
+      "block": "on_road",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      }
+     },
+     "b": {
+      "block": "excluding",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      },
+      "remove": {
+       "block": "in_crosswalk",
+       "of": {
+        "block": "objects",
+        "category": "pedestrian"
+       }
+      }
+     }
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV turns right while a pedestrian is in a crosswalk ahead",
+   "program": null,
+   "unsupported": null,
+   "error": "then needs both events to happen to the same track, but first is a 'ego' and second a 'pedestrian'. Put the other road user inside a relation block, e.g. first=cut_in(of=ego, related=vehicle)"
+  }
+ ]
+}

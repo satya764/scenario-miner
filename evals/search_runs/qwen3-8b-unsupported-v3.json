@@ -1,0 +1,142 @@
+{
+ "model": "qwen3:8b",
+ "prompt_hash": "ef2ccbea12b2657d",
+ "translations": [
+  {
+   "question": "A red car runs a red light",
+   "program": null,
+   "unsupported": "the data has no traffic lights or signs",
+   "error": null
+  },
+  {
+   "question": "The traffic light turns green and the AV goes",
+   "program": null,
+   "unsupported": "the data has no traffic lights or signs",
+   "error": null
+  },
+  {
+   "question": "A police car with its siren on passes the AV",
+   "program": null,
+   "unsupported": "the data has no vehicle types besides bus, and no sounds",
+   "error": null
+  },
+  {
+   "question": "It starts raining while the AV is driving",
+   "program": null,
+   "unsupported": "the data has no information about weather or time of day",
+   "error": null
+  },
+  {
+   "question": "A driver honks at the self-driving car",
+   "program": null,
+   "unsupported": "the data has no vehicle types besides bus, and no sounds",
+   "error": null
+  },
+  {
+   "question": "Someone on a phone crosses the street",
+   "program": null,
+   "unsupported": "the data has no information about people using phones",
+   "error": null
+  },
+  {
+   "question": "The AV stops at a stop sign",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    },
+    "b": {
+     "block": "at_intersection",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A dog runs into the road",
+   "program": null,
+   "unsupported": "the data has no animals",
+   "error": null
+  },
+  {
+   "question": "A school bus with its stop arm out",
+   "program": null,
+   "unsupported": "the data has no vehicle types besides bus, and no stop arm status",
+   "error": null
+  },
+  {
+   "question": "The AV drives past a speed limit sign",
+   "program": null,
+   "unsupported": "the data has no road features besides cones, barriers and signs placed on the road",
+   "error": null
+  },
+  {
+   "question": "A pedestrian waves the car through",
+   "program": null,
+   "unsupported": "the data has no vehicle types besides bus, and no sounds",
+   "error": null
+  },
+  {
+   "question": "A white truck parks on the left",
+   "program": null,
+   "unsupported": "the data has no vehicle types besides bus, and no colors",
+   "error": null
+  },
+  {
+   "question": "The AV drives through a tunnel",
+   "program": null,
+   "unsupported": "the data has no tunnels or road features beyond edges, crosswalks, and intersections",
+   "error": null
+  },
+  {
+   "question": "A car with its turn signal on merges",
+   "program": null,
+   "unsupported": "the data has no turn signals or vehicle lights",
+   "error": null
+  },
+  {
+   "question": "The road is icy",
+   "program": null,
+   "unsupported": "the data has no information about road conditions",
+   "error": null
+  },
+  {
+   "question": "A child chases a ball into the street",
+   "program": null,
+   "unsupported": "the data has no people, only where they are and how they move",
+   "error": null
+  },
+  {
+   "question": "The AV yields to an ambulance",
+   "program": null,
+   "unsupported": "the data has no vehicle types besides bus, and no sounds",
+   "error": null
+  },
+  {
+   "question": "A pothole in the lane ahead",
+   "program": null,
+   "unsupported": "the data has no road features besides those explicitly mentioned",
+   "error": null
+  },
+  {
+   "question": "Headlights of oncoming cars at night",
+   "program": null,
+   "unsupported": "the data has no vehicle types besides bus, and no lights or time of day",
+   "error": null
+  },
+  {
+   "question": "A driver looks at their phone",
+   "program": null,
+   "unsupported": "the data has no information about a person's actions or phone usage",
+   "error": null
+  }
+ ]
+}

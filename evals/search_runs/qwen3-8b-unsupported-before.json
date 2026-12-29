@@ -1,0 +1,230 @@
+{
+ "model": "qwen3:8b",
+ "prompt_hash": "0e1ba71e4247ab75",
+ "translations": [
+  {
+   "question": "A red car runs a red light",
+   "program": null,
+   "unsupported": "The blocks cannot express traffic light states or color-based conditions.",
+   "error": null
+  },
+  {
+   "question": "The traffic light turns green and the AV goes",
+   "program": null,
+   "unsupported": "The blocks cannot express traffic light states or color changes.",
+   "error": null
+  },
+  {
+   "question": "A police car with its siren on passes the AV",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "moving",
+     "of": {
+      "block": "objects",
+      "category": "vehicle"
+     }
+    },
+    "max_dist": 10
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "It starts raining while the AV is driving",
+   "program": null,
+   "unsupported": "The blocks cannot detect weather conditions.",
+   "error": null
+  },
+  {
+   "question": "A driver honks at the self-driving car",
+   "program": null,
+   "unsupported": "The blocks cannot express honking or driver actions.",
+   "error": null
+  },
+  {
+   "question": "Someone on a phone crosses the street",
+   "program": {
+    "block": "in_crosswalk",
+    "of": {
+     "block": "objects",
+     "category": "pedestrian"
+    }
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV stops at a stop sign",
+   "program": {
+    "block": "stationary",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_speed": 0.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A dog runs into the road",
+   "program": {
+    "block": "on_road",
+    "of": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "margin": 1.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A school bus with its stop arm out",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "bus"
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV drives past a speed limit sign",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "construction"
+    },
+    "max_dist": 10
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A pedestrian waves the car through",
+   "program": null,
+   "unsupported": "The blocks cannot express the action of a pedestrian waving the car through.",
+   "error": null
+  },
+  {
+   "question": "A white truck parks on the left",
+   "program": {
+    "block": "stationary",
+    "of": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "max_speed": 0.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV drives through a tunnel",
+   "program": {
+    "block": "on_road",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "margin": 1.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A car with its turn signal on merges",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "direction": "any"
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The road is icy",
+   "program": null,
+   "unsupported": "The blocks cannot express road conditions like ice.",
+   "error": null
+  },
+  {
+   "question": "A child chases a ball into the street",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "related": {
+     "block": "objects",
+     "category": "any_road_user"
+    },
+    "max_dist": 20,
+    "lateral": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "The AV yields to an ambulance",
+   "program": {
+    "block": "braking",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "min_decel": 2.0
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "A pothole in the lane ahead",
+   "program": {
+    "block": "on_road",
+    "of": {
+     "block": "objects",
+     "category": "any_road_user"
+    },
+    "margin": 1.5
+   },
+   "unsupported": null,
+   "error": null
+  },
+  {
+   "question": "Headlights of oncoming cars at night",
+   "program": null,
+   "unsupported": "Headlights are not part of the observable data provided by the blocks.",
+   "error": null
+  },
+  {
+   "question": "A driver looks at their phone",
+   "program": null,
+   "unsupported": "The blocks cannot express looking at a phone",
+   "error": null
+  }
+ ]
+}

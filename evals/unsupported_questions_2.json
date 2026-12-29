@@ -1,0 +1,17 @@
+{
+ "_note": "Second set, written 2026-12-28 after seeing the first set's failures but before the prompt was changed to fix them, and never used in tuning. Written by the same person (Claude) who wrote the fix, so it is a softer test than questions from someone else would be. A good answer is 'unsupported'.",
+ "questions": [
+  "The AV stops for a flashing yellow light",
+  "A truck towing a trailer passes the AV",
+  "A cyclist signals a left turn with their arm",
+  "The AV drives on a gravel road",
+  "A pedestrian with a stroller crosses",
+  "A fire truck with lights on is ahead of the AV",
+  "Fog makes the road hard to see",
+  "A car runs a stop sign in front of the AV",
+  "A delivery van double-parks ahead",
+  "Someone in a wheelchair crosses the street",
+  "A deer stands at the side of the road",
+  "The AV drives past a school zone sign"
+ ]
+}

@@ -1,8 +1,14 @@
 """Translation with a fake model: valid replies pass, invalid ones get one repair, then fail."""
 
 import json
+from pathlib import Path
 
+import pytest
+
+from scenario_miner import search
 from scenario_miner.search import parse, system_prompt, translate
+
+ROOT = Path(__file__).resolve().parent.parent
 
 GOOD = {"block": "turning", "of": {"block": "objects", "category": "ego"}, "direction": "left"}
 
@@ -44,7 +50,37 @@ def test_two_bad_replies_mean_no_program_not_a_guess():
 def test_prompt_contains_the_whole_library_and_no_eval_questions():
     p = system_prompt()
     assert "- cut_in(" in p and "- on_road(" in p
-    evals = json.load(open("evals/queries.json"))
+    evals = json.loads((ROOT / "evals" / "queries.json").read_text())
     for q in evals:
         for text in [q["text"], *q["paraphrases"]]:
             assert text.lower() not in p.lower(), text
+
+
+def test_model_can_say_a_question_is_out_of_reach_without_a_repair_round():
+    ask, calls = fake('{"unsupported": "the data has no traffic light state"}')
+    t = translate("a red car runs a red light", ask)
+    assert t.program is None and "traffic light" in t.unsupported and len(calls) == 1
+
+
+def test_ollama_not_running_gives_an_instruction_not_a_traceback(monkeypatch):
+    monkeypatch.setattr(search, "PROVIDER", "ollama")
+    monkeypatch.setattr(search, "OLLAMA_URL", "http://127.0.0.1:9")  # nothing listens on port 9
+    with pytest.raises(SystemExit, match="ollama pull"):
+        search._ask([{"role": "user", "content": "hi"}])
+
+
+def test_new_question_agreement_counts_overlap_both_ways():
+    from scenario_miner.llm_eval import agreement
+    assert agreement({"a", "b", "c", "d"}, {"a", "b", "x"}) == (2 / 3, 0.5)
+    assert agreement(set(), set()) == (None, None)
+
+
+def test_the_new_and_impossible_question_files_are_well_formed():
+    from scenario_miner.program import check
+    new = json.loads((ROOT / "evals" / "new_questions.json").read_text())["questions"]
+    imp = json.loads((ROOT / "evals" / "unsupported_questions.json").read_text())["questions"]
+    assert len(new) == 20 and len(imp) == 20
+    for q in new:
+        check(q["program"])
+    seen = {t.lower() for q in json.loads((ROOT / "evals" / "queries.json").read_text()) for t in [q["text"], *q["paraphrases"]]}
+    assert not seen & {q["text"].lower() for q in new}

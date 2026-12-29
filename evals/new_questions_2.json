@@ -1,0 +1,262 @@
+{
+ "_note": "Second set, written 2026-12-28 after seeing the first set's failures but before the prompt was changed to fix them, and never used in tuning. Written by the same person (Claude) who wrote the fix, so it is a softer test than questions from someone else would be.",
+ "questions": [
+  {
+   "text": "The AV turns left while going faster than 8 m/s",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "turning",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "direction": "left"
+    },
+    "b": {
+     "block": "speed_between",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "low": 8,
+     "high": 60
+    }
+   }
+  },
+  {
+   "text": "A pedestrian stands still in a crosswalk for at least 3 seconds",
+   "program": {
+    "block": "for_at_least",
+    "of": {
+     "block": "both",
+     "a": {
+      "block": "stationary",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      }
+     },
+     "b": {
+      "block": "in_crosswalk",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      }
+     }
+    },
+    "seconds": 3
+   }
+  },
+  {
+   "text": "The self-driving car brakes hard at an intersection",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "braking",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "min_decel": 3
+    },
+    "b": {
+     "block": "at_intersection",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    }
+   }
+  },
+  {
+   "text": "A bus is behind the AV within 15 m",
+   "program": {
+    "block": "behind",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "bus"
+    },
+    "max_dist": 15
+   }
+  },
+  {
+   "text": "The AV stays stopped for at least 4 seconds with a pedestrian within 10 m",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "for_at_least",
+     "of": {
+      "block": "stationary",
+      "of": {
+       "block": "objects",
+       "category": "ego"
+      }
+     },
+     "seconds": 4
+    },
+    "related": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "max_dist": 10
+   }
+  },
+  {
+   "text": "A cyclist rides in a traffic lane faster than 5 m/s",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "in_traffic_lane",
+     "of": {
+      "block": "objects",
+      "category": "cyclist"
+     }
+    },
+    "b": {
+     "block": "speed_between",
+     "of": {
+      "block": "objects",
+      "category": "cyclist"
+     },
+     "low": 5,
+     "high": 60
+    }
+   }
+  },
+  {
+   "text": "The AV changes lanes to the left at an intersection",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "changing_lanes",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "direction": "left"
+    },
+    "b": {
+     "block": "at_intersection",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    }
+   }
+  },
+  {
+   "text": "A moving vehicle is within 3 m of a pedestrian",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "moving",
+     "of": {
+      "block": "objects",
+      "category": "vehicle"
+     }
+    },
+    "related": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "max_dist": 3
+   }
+  },
+  {
+   "text": "The AV accelerates hard right after being stopped",
+   "program": {
+    "block": "then",
+    "first": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    },
+    "second": {
+     "block": "accelerating",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "min_accel": 2.5
+    },
+    "max_gap": 3
+   }
+  },
+  {
+   "text": "A motorcyclist drives toward the AV from the opposite direction",
+   "program": {
+    "block": "oncoming",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "motorcyclist"
+    }
+   }
+  },
+  {
+   "text": "A pedestrian walks on the road for at least 2 seconds, not in a crosswalk",
+   "program": {
+    "block": "for_at_least",
+    "of": {
+     "block": "excluding",
+     "of": {
+      "block": "on_road",
+      "of": {
+       "block": "moving",
+       "of": {
+        "block": "objects",
+        "category": "pedestrian"
+       }
+      }
+     },
+     "remove": {
+      "block": "in_crosswalk",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      }
+     }
+    },
+    "seconds": 2
+   }
+  },
+  {
+   "text": "The AV turns right while a pedestrian is in a crosswalk ahead",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "turning",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "direction": "right"
+    },
+    "b": {
+     "block": "in_front_of",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "related": {
+      "block": "in_crosswalk",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      }
+     }
+    }
+   }
+  }
+ ]
+}
