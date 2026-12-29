@@ -251,7 +251,7 @@
         <div class="matches">
           <p class="stat" id="count"></p>
           <ul class="res" id="res"></ul>
-          <p class="fine">Green: a person-checked label says the event is there. Grey: never labeled.</p>
+          <p class="fine">These are val scenes. Green: a checked label says the event is there. Grey: never labeled.</p>
         </div>
         <details class="prog">
           <summary>The program behind it</summary>
@@ -384,6 +384,9 @@ const SLICES = [ ["all scenes",13.25,12.84,8.76], ["turning left",23.71,15.97,13
   ["changing lanes",12.12,13.68,8.66], ["braking",20.50,19.60,11.84], ["accelerating",17.48,16.14,10.95],
   ["at intersection",14.31,13.97,9.56], ["stopped 2 s",12.54,12.43,8.15], ["high speed",10.34,11.63,9.52],
   ["cyclist nearby",12.36,12.10,7.73], ["bus nearby",13.85,12.68,9.05] ];
+// held-out set 2 (evals/pool_set): matched clips a person judged right, of those judged, on unseen scenes
+const POOL = { ego_left_turn:[14,14], ego_right_turn:[14,14], ego_hard_brake:[12,14], ego_lane_change:[15,15], queued_behind_stopped:[14,14],
+  ped_in_crosswalk_ahead:[12,13], ped_crossing_ahead:[12,14], unprotected_left:[15,15], jaywalking:[11,13], cut_in:[13,14] };
 const PRED = { "constant velocity":"#8c99a0", "lane following":"#b89b72", "learned":"#ffb020" };
 const SIZE = { av:[4.6,1.95], vehicle:[4.5,1.9], bus:[11,2.6], cyclist:[1.8,0.7], motorcyclist:[2.2,0.8] };
 const FILL = { av:"#4cc3ff", vehicle:"#5d707b", bus:"#e8a317", cyclist:"#c38bff", motorcyclist:"#c38bff", pedestrian:"#9be38a" };
@@ -558,8 +561,8 @@ function pick(i) {
   cur = Q[i];
   [...$("qs").querySelectorAll("button")].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
   showProgram();
-  const h = cur.held_out;
-  const acc = cur.measured ? "Measured by distance, so there's no judgment call." : h[1] ? `${h[0]} of ${h[1]} held-out matches checked correct.` : "No held-out matches checked yet.";
+  const h = POOL[cur.id];
+  const acc = cur.measured ? "Measured by distance, so there's no judgment call." : h ? `On unseen scenes, ${h[0]} of ${h[1]} checked matches were right.` : "";
   $("count").innerHTML = `<b>${cur.matches_total}</b> of 1,508 scenes match. ${esc(acc)}`;
   $("res").innerHTML = cur.results.map((r, j) => `<li><button data-j="${j}" title="${esc(r.status)}"><span class="dot ${r.status}"></span>${esc(r.id.slice(0, 8))}</button></li>`).join("");
   [...$("res").querySelectorAll("button")].forEach(b => b.addEventListener("click", () => load(+b.dataset.j)));

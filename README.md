@@ -4,9 +4,11 @@
 
 **Finds risky driving moments in real self-driving logs, and blocks prediction models that get worse at them.**
 
-Demo: [satya764.github.io/scenario-miner](https://satya764.github.io/scenario-miner/) (pick a question, replay the matches, compare forecasts)
+**Live demo: [satya764.github.io/scenario-miner](https://satya764.github.io/scenario-miner/)**
 
-[![demo](docs/img/demo.png)](https://satya764.github.io/scenario-miner/)
+[![A real intersection: three 6-second forecasts for a car turning left. Constant velocity misses by 24.8 m, the shipped model by 3.6 m](docs/img/demo.png)](https://satya764.github.io/scenario-miner/)
+
+[![The search console: pick a question, replay every match, compare forecasts with what happened](docs/img/search.png)](https://satya764.github.io/scenario-miner/#search)
 
 Three parts, all on Argoverse 2 Motion Forecasting data:
 
