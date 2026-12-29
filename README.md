@@ -155,7 +155,10 @@ agreement barely moved (67% vs 65%). On the 24 phrasings its recall fell from 94
 refusing questions it could answer ("the data has no pedestrians"). So v2 stays, and both problems
 are open. Details and the second set's caveat (I wrote both it and the fix) are in
 `evals/search_runs/README.md`. Also still wrong: "the AV is behind a stopped car" is sometimes
-written the wrong way round.
+written the wrong way round. A one-sentence fix to that block's description was tried under the
+same rule; recall on the 24 phrasings went from 94% to 88% because an unrelated phrasing
+("emergency-style deceleration") got a threshold that matches nothing, so it was reverted. With a
+7-8B model and 24 phrasings, any prompt edit moves a few of them, so this rule is strict.
 
 ## 4. Prediction models and the release gate
 
@@ -275,6 +278,12 @@ is what the gate compares, so it doesn't ship.
   clips Claude marked unsure, which are the hardest ones.
 - Labels are yes/no per clip. Whether a match's start and end times are right isn't checked.
 - The cut-in rule finds 10 matches in 1,508 scenarios, and what it misses hasn't been reviewed.
+- Lane-change recall: on val, 103 scenarios have the AV move 3 m or more sideways on a straight; the
+  rule matches 25. Of the other 78, 73% never leave their lane's centre line by more than 1.2 m
+  (gentle bends, not lane changes); every rule match does (median 1.62 m). About 21 drift that far
+  without the lane switching, probably lane changes cut off by the start or end of the 11 s clip.
+  Catching those would add matches nobody has labeled, so the rule wasn't loosened. Cut-in builds on
+  the same lane-change check.
 - "Ahead" is a straight box along the direction of travel, so it can miss things round a bend. A
   version that follows the path the car drives was tried (fix #86): over all 1,508 val scenarios it
   removed 2 queued-behind matches and added none, and one of the two was a labeled true match. It

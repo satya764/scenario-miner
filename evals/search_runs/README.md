@@ -59,3 +59,18 @@ disagree with the reference program, mostly because it drops a condition. Both a
 Seen in both prompts: "the AV is waiting behind a stopped car" is sometimes written as
 behind(of: AV, related: car), which means the car is behind the AV. The block description needs to
 say this, but changing it changes the prompt, so it waits for the next round of runs.
+
+## Prompt v2 with a fixed `behind` description (2026-12-29)
+
+Both prompts sometimes wrote "the AV is behind a stopped car" as behind(of: AV, related: car),
+which means the car is behind the AV. The block description now says which way round it goes.
+That changes the prompt, so the recorded v2 runs are stale. Decision rule, written before the new
+runs: the new description stays only if, on the 24 held-out phrasings, precision and recall are
+each no more than 3 points below v2's (84% and 94%, all labels). Otherwise it is reverted.
+
+Result: 24 held-out phrasings 84% / 88% / 24 (v2: 84% / 94% / 24); 36 original 81% / 78% / 33.
+Recall is 6 points below v2, so by the rule the description was reverted and v2 stays as it was
+(`qwen3-8b-holdout-v2.json` is still the run CI re-scores). The "behind" phrasing itself came out
+right in both runs. The drop came from an unrelated phrasing: "emergency-style deceleration by our
+car" got a braking threshold that matches nothing. Recorded as `qwen3-8b-holdout-v2b.json` and
+`qwen3-8b-v2b.json`.
