@@ -4,511 +4,616 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<meta property="og:title" content="scenario-miner: find risky driving moments, block models that get worse at them">
-<meta property="og:description" content="Plain-English search over Argoverse 2 driving logs, a per-slice release gate for prediction models, and a measured data-engine loop.">
+<meta property="og:title" content="scenario-miner: find the moments that break a driving model">
+<meta property="og:description" content="Plain-English search over real Argoverse 2 driving scenes, and a release gate that blocks a forecasting model if it gets worse on any slice.">
 <meta property="og:image" content="https://satya764.github.io/scenario-miner/og.png">
 <meta property="og:url" content="https://satya764.github.io/scenario-miner/">
 <meta name="twitter:card" content="summary_large_image">
-<title>scenario-miner: find risky driving moments, block models that get worse at them</title>
+<title>scenario-miner: find the moments that break a driving model</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/overpass@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/overpass@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/overpass@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/overpass@5/800.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/public-sans@5/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/public-sans@5/600.css">
 <style>
-  :root { --paper:#f3f5f4; --panel:#fff; --ink:#17202a; --muted:#56616b; --rule:#d3d9dd; --road:#e4e8eb;
-          --av:#1f5fbf; --match:#c2255c; --amber:#e8a317; --learned:#6741d9; --ok:#2b7a3d;
-          --sign:"Overpass","Arial Narrow",sans-serif; --body:"Public Sans",system-ui,sans-serif; }
+  :root {
+    --asphalt:#0d1a21; --road:#17262f; --lane:#2c3d48; --paint:#dce3e1; --dim:#8fa1ab;
+    --paper:#f2f4f3; --ink:#0d1a21; --muted:#55636b; --rule:#d4dbdd;
+    --av:#4cc3ff; --match:#ff3d7f; --learned:#ffb020; --cv:#8c99a0; --lf:#b89b72;
+    --ok:#2f9e57; --stop:#e03131; --wait:#e8a317;
+    --f:"Overpass","Arial Narrow",system-ui,sans-serif;
+  }
   * { box-sizing:border-box; min-width:0; }
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-  html { background:var(--paper); color:var(--ink); }
-  body { margin:0; font:400 16px/1.55 var(--body); overflow-x:clip; }
-  a { color:var(--av); }
-  :focus-visible { outline:3px solid var(--amber); outline-offset:2px; }
-  .wrap { max-width:1240px; margin:0 auto; padding:0 20px; }
-  h1 { font:800 30px/1 var(--sign); margin:0; }
-  h2 { font:800 30px/1.1 var(--sign); margin:0 0 12px; }
+  html { background:var(--asphalt); color:var(--paint); scroll-behavior:smooth; }
+  body { margin:0; font:400 17px/1.6 var(--f); overflow-x:clip; }
+  a { color:inherit; }
+  :focus-visible { outline:3px solid var(--learned); outline-offset:3px; }
   button { font:inherit; color:inherit; }
+  .wrap { max-width:1280px; margin:0 auto; padding:0 clamp(20px,4vw,48px); }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+
+  /* nav */
+  .nav { position:absolute; top:0; left:0; right:0; z-index:3; }
+  .nav .wrap { display:flex; align-items:center; gap:28px; height:76px; }
+  .mark { font:800 19px/1 var(--f); letter-spacing:.01em; text-decoration:none; margin-right:auto; display:flex; align-items:center; gap:10px; }
+  .mark svg { flex:none; }
+  .nav a.l { font:600 15px/1 var(--f); text-decoration:none; color:var(--paint); opacity:.8; padding:8px 0; }
+  .nav a.l:hover { opacity:1; }
+  .nav a.gh { border:1.5px solid rgba(220,227,225,.5); padding:9px 14px; border-radius:22px; opacity:1; }
+  @media (max-width:760px){ .nav a.l:not(.gh){display:none} }
+
+  /* hero */
+  .hero { position:relative; height:100svh; min-height:620px; max-height:1100px; overflow:hidden; }
+  .hero canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .hero::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(90deg,rgba(13,26,33,.92) 0%,rgba(13,26,33,.55) 42%,rgba(13,26,33,0) 70%),
+               linear-gradient(0deg,rgba(13,26,33,.85) 0%,rgba(13,26,33,0) 30%); }
+  .hero .copy { position:absolute; z-index:2; left:0; right:0; bottom:clamp(40px,9vh,110px); }
+  .hero h1 { font:800 clamp(44px,6.2vw,96px)/.95 var(--f); letter-spacing:-.025em; margin:0; max-width:8.4em; color:#fff; }
+  .hero p.sub { font:300 clamp(18px,1.7vw,23px)/1.45 var(--f); max-width:30em; margin:26px 0 30px; color:#e9eeec; }
+  .cta { display:flex; flex-wrap:wrap; gap:12px; }
+  .btn { display:inline-flex; align-items:center; gap:10px; min-height:50px; padding:0 24px; border-radius:26px; font:600 16px/1 var(--f); text-decoration:none; }
+  .btn.solid { background:#fff; color:var(--ink); }
+  .btn.line { border:1.5px solid rgba(255,255,255,.55); color:#fff; }
+  .btn.solid:hover { background:var(--learned); }
+  .scene-note { position:absolute; z-index:2; right:clamp(20px,4vw,48px); bottom:clamp(40px,9vh,110px); width:min(340px,40vw);
+    font:400 14px/1.5 var(--f); color:var(--dim); background:rgba(13,26,33,.86); padding:16px 18px; border-radius:6px; backdrop-filter:blur(4px); }
+  .scene-note b { color:var(--paint); font-weight:600; }
+  .scene-note .row { display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--lane); padding:7px 0; }
+  .scene-note .row span:last-child { font-weight:600; color:var(--paint); font-variant-numeric:tabular-nums; }
+  .sw { display:inline-block; width:18px; height:3px; vertical-align:4px; margin-right:8px; }
+  @media (max-width:900px){ .scene-note{display:none} .hero::after{background:linear-gradient(0deg,rgba(13,26,33,.95) 0%,rgba(13,26,33,.6) 55%,rgba(13,26,33,.2) 100%)} }
+
+  /* console */
+  .console { padding:clamp(72px,10vw,130px) 0 clamp(64px,8vw,110px); background:var(--asphalt); }
+  .eyeline { font:600 15px/1 var(--f); color:var(--av); margin:0 0 16px; }
+  h2 { font:800 clamp(34px,4.4vw,60px)/1.02 var(--f); letter-spacing:-.02em; margin:0 0 20px; max-width:14em; }
+  .lead { font:300 clamp(18px,1.6vw,21px)/1.5 var(--f); max-width:36em; margin:0 0 44px; }
+  .console .lead { color:#c9d3d0; }
+  .deck { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:28px; align-items:start; }
+  .screen { position:relative; aspect-ratio:16/11; background:var(--road); border-radius:6px; overflow:hidden; }
+  .screen canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .screen .loading { position:absolute; inset:0; display:grid; place-items:center; color:var(--dim); font-size:15px; }
+  .screen .loading[hidden] { display:none; }
+  .transport { display:flex; align-items:center; gap:14px; margin-top:14px; }
+  .play { width:48px; height:48px; border-radius:50%; border:0; background:#fff; color:var(--ink); cursor:pointer; display:grid; place-items:center; flex:none; }
+  .scrub { position:relative; flex:1; height:48px; }
+  .scrub .track { position:absolute; left:0; right:0; top:22px; height:4px; background:var(--lane); border-radius:2px; }
+  .scrub .win { position:absolute; top:18px; height:12px; background:var(--match); opacity:.55; border-radius:2px; }
+  .scrub .now5 { position:absolute; top:12px; width:2px; height:24px; background:var(--learned); }
+  .scrub input { position:absolute; inset:0; width:100%; margin:0; opacity:0; cursor:pointer; }
+  .scrub .knob { position:absolute; top:15px; width:18px; height:18px; margin-left:-9px; border-radius:50%; background:#fff; pointer-events:none; }
+  .clock { font:600 16px/1 var(--f); width:62px; text-align:right; font-variant-numeric:tabular-nums; flex:none; }
+  .readout { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:22px; }
+  .readout div { border-top:3px solid; padding-top:10px; font-size:14px; color:var(--dim); line-height:1.35; }
+  .readout b { display:block; font:800 28px/1.1 var(--f); color:#fff; font-variant-numeric:tabular-nums; }
+  .key { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:18px; font-size:14px; color:var(--dim); }
+  .key i { display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:7px; vertical-align:-1px; }
+
+  .panel { background:var(--road); border-radius:6px; padding:8px; }
+  .qs { list-style:none; margin:0; padding:0; }
+  .qs button { all:unset; box-sizing:border-box; width:100%; display:flex; justify-content:space-between; gap:12px; align-items:baseline;
+    padding:11px 14px; border-radius:4px; cursor:pointer; font-size:16px; line-height:1.3; }
+  .qs button:hover { background:rgba(255,255,255,.05); }
+  .qs button:focus-visible { outline:2px solid var(--learned); }
+  .qs button[aria-pressed=true] { background:#fff; color:var(--ink); }
+  .qs small { font-size:13.5px; color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .qs button[aria-pressed=true] small { color:var(--muted); }
+  .matches { margin-top:22px; }
+  .matches .stat { font-size:15px; color:#c9d3d0; margin:0 0 10px; }
+  .matches .stat b { color:#fff; }
+  ul.res { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+  ul.res button { all:unset; box-sizing:border-box; cursor:pointer; padding:8px 11px; border-radius:4px; background:var(--road); font-size:14px;
+    font-variant-numeric:tabular-nums; display:flex; gap:8px; align-items:center; min-height:38px; }
+  ul.res button[aria-pressed=true] { background:var(--lane); box-shadow:inset 0 -2px 0 var(--match); }
+  ul.res button:focus-visible { outline:2px solid var(--learned); }
+  .dot { width:8px; height:8px; border-radius:50%; flex:none; }
+  .dot.correct { background:var(--ok); } .dot.wrong { background:var(--stop); } .dot.unchecked { background:#4f6170; }
+  details.prog { margin-top:22px; border-top:1px solid var(--lane); padding-top:12px; }
+  details.prog summary { cursor:pointer; font-weight:600; font-size:15px; list-style:none; display:flex; justify-content:space-between; }
+  details.prog summary::after { content:"+"; font-weight:300; font-size:22px; line-height:1; }
+  details.prog[open] summary::after { content:"\2212"; }
+  .ptabs { display:flex; gap:14px; margin:12px 0 8px; font-size:14px; }
+  .ptabs button { border:0; background:none; padding:0 0 4px; cursor:pointer; color:var(--dim); border-bottom:2px solid transparent; }
+  .ptabs button[aria-pressed=true] { color:#fff; border-bottom-color:#fff; }
+  pre.code { margin:0; background:#0a141a; border-radius:4px; padding:12px 14px; font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; color:#b8c6c2;
+    overflow:auto; max-height:300px; white-space:pre; }
+  .k { color:#7fc8f8; } .s { color:#9be38a; } .n { color:#ffcf70; }
+  .fine { font-size:13.5px; color:var(--dim); margin:10px 0 0; line-height:1.5; }
+  @media (max-width:1000px){ .deck{grid-template-columns:1fr} }
+
+  /* light sections */
+  .paper { background:var(--paper); color:var(--ink); }
+  .paper .lead { color:#2a3840; }
+  .band { padding:clamp(80px,10vw,140px) 0; }
+  .band + .band { border-top:1px solid var(--rule); }
+  .eyeline.ink { color:var(--muted); }
+
+  .claims { display:grid; gap:0; margin-top:12px; }
+  .claim { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(20px,4vw,64px); padding:40px 0; border-top:1px solid var(--rule); align-items:start; }
+  .claim .fig { font:800 clamp(64px,8vw,120px)/.9 var(--f); letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .claim .fig small { display:block; font:600 16px/1.3 var(--f); letter-spacing:0; color:var(--muted); margin-top:12px; }
+  .claim h3 { font:600 clamp(21px,2vw,26px)/1.3 var(--f); margin:6px 0 10px; }
+  .claim p { margin:0 0 10px; max-width:36em; color:#2a3840; }
+  .claim p.weak { color:var(--muted); font-size:15.5px; }
+  @media (max-width:800px){ .claim{grid-template-columns:1fr; gap:8px} }
+
+  /* gate chart */
+  .gate { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,4fr); gap:clamp(28px,5vw,80px); align-items:start; }
+  .dots { margin-top:8px; }
+  .drow { display:grid; grid-template-columns:150px minmax(0,1fr) 64px; gap:14px; align-items:center; height:38px; font-size:15px; }
+  .drow .lane { position:relative; height:100%; }
+  .drow .lane::before { content:""; position:absolute; left:0; right:0; top:50%; border-top:1px dashed #c3ccd0; }
+  .drow .seg { position:absolute; top:calc(50% - 1.5px); height:3px; background:#dfe5e7; }
+  .drow .pt { position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; border:2px solid var(--paper); }
+  .drow .val { font-weight:600; font-variant-numeric:tabular-nums; text-align:right; }
+  .axis { display:grid; grid-template-columns:150px minmax(0,1fr) 64px; gap:14px; font-size:13px; color:var(--muted); margin-top:6px; }
+  .axis .ticks { position:relative; height:18px; }
+  .axis .ticks span { position:absolute; transform:translateX(-50%); }
+  .dkey { display:flex; flex-wrap:wrap; gap:8px 22px; font-size:14.5px; color:var(--muted); margin:0 0 18px; }
+  .dkey i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:8px; vertical-align:-1px; }
+  .aside h3 { font:600 22px/1.3 var(--f); margin:0 0 8px; }
+  .aside p { color:#2a3840; margin:0 0 26px; }
+  .aside .num { font:800 54px/1 var(--f); letter-spacing:-.02em; display:block; margin-bottom:8px; font-variant-numeric:tabular-nums; }
+  @media (max-width:900px){ .gate{grid-template-columns:1fr} .drow,.axis{grid-template-columns:110px minmax(0,1fr) 56px; font-size:14px} }
+
+  /* engine */
+  ol.rounds { list-style:none; margin:24px 0 0; padding:0; }
+  ol.rounds li { display:grid; grid-template-columns:90px minmax(0,1fr) 150px; gap:clamp(14px,3vw,40px); padding:24px 0; border-top:1px solid var(--rule); align-items:baseline; }
+  ol.rounds .n { font:800 15px/1.4 var(--f); color:var(--muted); }
+  ol.rounds h3 { font:600 20px/1.35 var(--f); margin:0 0 4px; }
+  ol.rounds p { margin:0; color:#2a3840; max-width:44em; }
+  .plate { justify-self:end; font:800 14px/1 var(--f); padding:9px 12px 7px; border-radius:4px; border:2px solid; white-space:nowrap; }
+  .plate.ship { color:var(--ok); } .plate.block { color:var(--stop); } .plate.np { color:#b07400; }
+  @media (max-width:760px){ ol.rounds li{grid-template-columns:1fr; gap:6px} .plate{justify-self:start} }
+
+  /* finding */
+  .finding { background:var(--asphalt); color:var(--paint); }
+  .finding .wrap { display:grid; grid-template-columns:auto minmax(0,1fr); gap:clamp(28px,5vw,80px); align-items:center; }
+  .finding .fig { font:800 clamp(80px,11vw,170px)/.85 var(--f); letter-spacing:-.04em; color:#fff; }
+  .finding p { font:300 clamp(18px,1.6vw,21px)/1.55 var(--f); margin:0; max-width:34em; color:#c9d3d0; }
+  .finding p b { color:#fff; font-weight:600; }
+  @media (max-width:800px){ .finding .wrap{grid-template-columns:1fr} }
+
+  ul.limits { margin:24px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:0 clamp(28px,5vw,80px); }
+  ul.limits li { border-top:1px solid var(--rule); padding:16px 0; color:#2a3840; }
+  @media (max-width:800px){ ul.limits{grid-template-columns:1fr} }
+
+  footer { background:var(--paper); color:var(--muted); font-size:14.5px; padding:0 0 56px; }
+  footer .wrap > div { border-top:2px solid var(--ink); padding-top:24px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; }
+  footer p { margin:0 0 10px; max-width:40em; }
+  footer a { color:var(--ink); font-weight:600; }
+  @media (max-width:800px){ footer .wrap > div{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
 
-<style>
-  .top { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 20px; padding:22px 0 14px; }
-  .top p { margin:0; color:var(--muted); flex:1 1 420px; }
-  .top a { font-weight:600; }
-</style>
-<header class="wrap top">
-  <h1>scenario-miner</h1>
-  <p>Finds risky driving moments in 1,508 real Argoverse 2 scenarios, and blocks prediction models that get worse at them. Pick a question, replay what matched, compare forecasts with what actually happened.</p>
-  <a href="https://github.com/satya764/scenario-miner">Code on GitHub</a>
+<nav class="nav" aria-label="Site">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="scenario-miner home">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 20 L13 6 L18 20" fill="none" stroke="#fff" stroke-width="2"/><path d="M13 13v2M13 17.5v1.5" stroke="#ffb020" stroke-width="2"/></svg>
+      scenario-miner
+    </a>
+    <a class="l" href="#search">Search</a>
+    <a class="l" href="#results">Results</a>
+    <a class="l" href="#gate">Release gate</a>
+    <a class="l" href="#engine">Data engine</a>
+    <a class="l gh" href="https://github.com/satya764/scenario-miner">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="hero" aria-label="Replay of a real intersection from Argoverse 2: three 6-second forecasts for a car turning left, drawn against what it did"></canvas>
+  <div class="copy wrap">
+    <h1>Find the moments that break a driving model.</h1>
+    <p class="sub">Plain-English search over 1,508 real Argoverse 2 scenes, and a release gate that blocks a forecasting model if it gets worse on any slice of them.</p>
+    <div class="cta">
+      <a class="btn solid" href="#search">Try a search</a>
+      <a class="btn line" href="https://github.com/satya764/scenario-miner">Read the code</a>
+    </div>
+  </div>
+  <aside class="scene-note" aria-label="About this scene">
+    <p style="margin:0 0 10px">A real intersection. At <b>5 s</b>, each model forecasts the next 6 s for the car turning left.</p>
+    <div class="row"><span><i class="sw" style="background:var(--cv)"></i>constant velocity</span><span id="hcv">24.8 m off</span></div>
+    <div class="row"><span><i class="sw" style="background:var(--lf)"></i>lane following</span><span id="hlf">&nbsp;</span></div>
+    <div class="row"><span><i class="sw" style="background:var(--learned)"></i>learned, shipped</span><span id="hle">3.6 m off</span></div>
+    <div class="row"><span><i class="sw" style="background:#fff"></i>what happened</span><span></span></div>
+    <p style="margin:10px 0 0">One of its best scenes. Across all 1,338, it averages 8.76 m against constant velocity's 13.25 m.</p>
+  </aside>
 </header>
 
-<style>
-  .tool { background:var(--panel); border-top:3px solid var(--ink); box-shadow:0 1px 0 var(--rule); margin-bottom:56px; }
-  .ask { padding:16px 18px 12px; border-bottom:1px solid var(--rule); position:relative; }
-  .ask input { width:100%; font:600 22px/1.2 var(--sign); padding:12px 14px; border:2px solid var(--ink); background:#fff; border-radius:0; }
-  .sugg { position:absolute; left:18px; right:18px; top:68px; background:#fff; border:2px solid var(--ink); border-top:0; z-index:5; list-style:none; margin:0; padding:0; }
-  .sugg[hidden] { display:none; }
-  .sugg button { all:unset; box-sizing:border-box; display:block; width:100%; padding:9px 14px; cursor:pointer; }
-  .sugg button:hover, .sugg button.on { background:var(--road); }
-  .sugg small { color:var(--muted); margin-left:8px; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .chips button { border:1.5px solid var(--rule); background:var(--paper); padding:5px 10px; min-height:36px; cursor:pointer; font-size:14px; font-weight:600; }
-  .chips button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
-  .note { font-size:13.5px; color:var(--muted); margin:8px 0 0; }
-  .grid { display:grid; grid-template-columns:minmax(0,380px) minmax(0,1fr); }
-  .side { border-right:1px solid var(--rule); padding:16px 18px; display:flex; flex-direction:column; gap:16px; }
-  .label { font:600 14px/1.2 var(--sign); color:var(--muted); margin:0 0 6px; }
-  pre.prog { margin:0; background:#f7f8f9; border:1px solid var(--rule); padding:10px 12px; font:13px/1.45 ui-monospace,Menlo,Consolas,monospace; overflow:auto; max-height:260px; white-space:pre; }
-  .k { color:#7a3e9d; } .s { color:#1d6b4f; } .n { color:#b4561a; }
-  .tabs { display:flex; gap:4px; margin-bottom:6px; }
-  .tabs button { border:0; background:none; padding:4px 8px; cursor:pointer; font-size:14px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent; min-height:32px; }
-  .tabs button[aria-pressed=true] { color:var(--ink); border-bottom-color:var(--ink); }
-  .stat { font-size:14px; color:var(--muted); margin:0 0 6px; }
-  .stat b { color:var(--ink); }
-  ul.res { list-style:none; margin:0; padding:0; border-top:1px solid var(--rule); }
-  ul.res li + li { border-top:1px solid var(--rule); }
-  ul.res button { all:unset; box-sizing:border-box; display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; width:100%; padding:8px 6px; cursor:pointer; font-size:14.5px; min-height:40px; }
-  ul.res button:hover { background:#f7f8f9; }
-  ul.res button[aria-pressed=true] { background:var(--road); box-shadow:inset 3px 0 0 var(--ink); }
-  .sid { font-weight:600; }
-  .when { color:var(--muted); }
-  .tag { font:600 12.5px/1 var(--sign); padding:4px 6px; border:1.5px solid currentColor; white-space:nowrap; }
-  .tag.correct { color:var(--ok); } .tag.wrong { color:var(--match); } .tag.unchecked { color:#8a949c; }
-  .stage { padding:14px 18px 16px; display:flex; flex-direction:column; gap:10px; }
-  .canvas-box { position:relative; width:100%; aspect-ratio:4/3; background:#fff; border:1px solid var(--rule); }
-  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
-  .loading { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); font-size:14px; background:rgba(255,255,255,.6); }
-  .loading[hidden] { display:none; }
-  .bar { display:flex; align-items:center; gap:12px; }
-  .play { width:44px; height:44px; border:2px solid var(--ink); background:#fff; cursor:pointer; display:grid; place-items:center; flex:none; }
-  .scrub { position:relative; flex:1; height:44px; }
-  .scrub .win { position:absolute; top:15px; height:14px; background:rgba(194,37,92,.28); border-left:2px solid var(--match); border-right:2px solid var(--match); }
-  .scrub .obs { position:absolute; top:15px; height:14px; left:0; background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(23,32,42,.07) 6px 7px); }
-  .scrub input { position:absolute; inset:0; width:100%; margin:0; background:transparent; accent-color:var(--ink); }
-  .clock { font:600 15px/1 var(--sign); width:84px; text-align:right; flex:none; }
-  .opts { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; align-items:center; }
-  .opts label { display:flex; gap:6px; align-items:center; min-height:32px; cursor:pointer; }
-  .opts input { width:18px; height:18px; accent-color:var(--ink); }
-  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13.5px; color:var(--muted); }
-  .legend i { display:inline-block; width:14px; height:10px; margin-right:5px; vertical-align:0; }
-  .fde { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-  .fde div { border-top:3px solid; padding-top:6px; font-size:13.5px; color:var(--muted); }
-  .fde b { display:block; font:800 22px/1.1 var(--sign); color:var(--ink); }
-  @media (max-width:900px){ .grid{grid-template-columns:1fr} .side{border-right:0;border-bottom:1px solid var(--rule);order:2} .stage{order:1} .ask input{font-size:18px} .sugg{top:60px} }
-</style>
-<main class="wrap">
-<section class="tool" aria-label="Scenario search">
-  <div class="ask">
-    <label class="label" for="q">Find one of the 12 indexed questions</label>
-    <input id="q" type="search" autocomplete="off" placeholder="type to filter, e.g. brakes, cut, pedestrian" aria-autocomplete="list" aria-controls="sugg">
-    <ul class="sugg" id="sugg" hidden></ul>
-    <div class="chips" id="chips"></div>
-    <p class="note">This page can't run the LLM, so typing only filters the 12 questions that were run ahead of time. The command-line search turns any wording into a program; the "LLM wrote" tab shows what qwen3:8b wrote for wording it never saw while it was being tuned.</p>
-  </div>
-  <div class="grid">
-    <div class="side">
+<main>
+<section class="console" id="search" aria-label="Scenario search">
+  <div class="wrap">
+    <p class="eyeline">Search</p>
+    <h2>Ask the logs a question. Watch every match.</h2>
+    <p class="lead">Each question becomes a small program of checked blocks, never code. It runs over every scene and marks when the event happens. Pick one of the twelve questions that were run ahead of time; the command line takes any wording.</p>
+    <div class="deck">
       <div>
-        <div class="tabs" role="group" aria-label="Program">
-          <button id="tabRef" aria-pressed="true">Program</button>
-          <button id="tabLlm" aria-pressed="false">LLM wrote</button>
+        <div class="screen"><canvas id="cv" aria-label="Top-down replay of the selected scene"></canvas><div class="loading" id="loading">Loading scene</div></div>
+        <div class="transport">
+          <button class="play" id="play" aria-label="Pause"><svg width="16" height="18" viewBox="0 0 16 18" id="playIcon"></svg></button>
+          <div class="scrub" id="scrub"><div class="track"></div><div class="now5" style="left:45%" title="forecasts start at 5 s"></div><div class="knob" id="knob"></div>
+            <input id="t" type="range" min="0" max="109" value="0" aria-label="Time in the scene"></div>
+          <div class="clock" id="clock">0.0 s</div>
         </div>
-        <p class="stat" id="llmFor" hidden></p>
-        <pre class="prog" id="prog"></pre>
+        <div class="readout" id="fde"></div>
+        <div class="key">
+          <span><i style="background:var(--av)"></i>self-driving car</span>
+          <span><i style="background:var(--match)"></i>matched, while it happens</span>
+          <span><i style="background:#9be38a;border-radius:50%"></i>pedestrian</span>
+          <span><i style="background:#c38bff"></i>cyclist</span>
+          <span><i style="background:#e8a317"></i>bus</span>
+          <span><i style="background:rgba(255,255,255,.25)"></i>crosswalk</span>
+        </div>
       </div>
       <div>
-        <p class="stat" id="count"></p>
-        <ul class="res" id="res"></ul>
-        <p class="note">Checked: a person-audited label says the event is really there (or isn't). Unchecked matches were never labeled.</p>
+        <div class="panel"><ul class="qs" id="qs"></ul></div>
+        <div class="matches">
+          <p class="stat" id="count"></p>
+          <ul class="res" id="res"></ul>
+          <p class="fine">Green: a person-checked label says the event is there. Grey: never labeled.</p>
+        </div>
+        <details class="prog">
+          <summary>The program behind it</summary>
+          <div class="ptabs" role="group" aria-label="Which program">
+            <button id="tabRef" aria-pressed="true">Reference</button>
+            <button id="tabLlm" aria-pressed="false">What the LLM wrote</button>
+          </div>
+          <p class="fine" id="llmFor" hidden></p>
+          <pre class="code" id="prog"></pre>
+        </details>
       </div>
     </div>
-    <div class="stage">
-      <div class="canvas-box"><canvas id="cv" aria-label="Top-down replay of the scenario"></canvas><div class="loading" id="loading">Loading scenario</div></div>
-      <div class="bar">
-        <button class="play" id="play" aria-label="Play">
-          <svg width="16" height="18" viewBox="0 0 16 18" id="playIcon"><path d="M1 1l14 8-14 8z" fill="currentColor"/></svg>
-        </button>
-        <div class="scrub" id="scrub"><div class="obs" id="obs"></div><input id="t" type="range" min="0" max="109" value="0" aria-label="Time"></div>
-        <div class="clock" id="clock">0.0 s</div>
+  </div>
+</section>
+
+<section class="paper band" id="results">
+  <div class="wrap">
+    <p class="eyeline ink">Results</p>
+    <h2>Measured on scenes it never saw.</h2>
+    <p class="lead">Every number comes with its sample size. Where something couldn't be measured, the page says so.</p>
+    <div class="claims">
+      <div class="claim">
+        <div class="fig">94%<small>132 of 140 matches right</small></div>
+        <div>
+          <h3>Search precision on 6,245 scenes the rules were never tuned on</h3>
+          <p>250 clips, labeled from the moving replays without knowing which were matches (95% CI 89&ndash;97%). Claude labeled the same clips separately from still plots; where both answered, we agree on 84% (kappa 0.69).</p>
+          <p class="weak">Recall is the weak side: lane change, cut-in and jaywalking each missed 2 events in 7&ndash;10 random clips. Turns and pedestrian questions missed none.</p>
+        </div>
       </div>
-      <div class="opts">
-        <label><input type="checkbox" id="showPred" checked> 6 s forecasts from 5.0 s</label>
-        <label><input type="checkbox" id="fast"> 2x speed</label>
-        <span class="legend">
-          <span><i style="background:var(--av)"></i>self-driving car</span>
-          <span><i style="background:var(--match)"></i>matched</span>
-          <span><i style="border:2px dashed var(--match);background:none;border-radius:50%;width:12px;height:12px"></i>the other road user in the match</span>
-          <span><i style="background:var(--amber)"></i>bus</span>
-          <span><i style="background:#2b8a3e"></i>pedestrian</span>
-          <span><i style="background:#ae3ec9"></i>cyclist</span>
-          <span><i style="background:#ffe3c2"></i>crosswalk</span>
-        </span>
+      <div class="claim">
+        <div class="fig">24/24<small>valid programs, 94% recall</small></div>
+        <div>
+          <h3>Plain English to a checked program, with a local 8B model</h3>
+          <p>qwen3:8b on 24 phrasings written before any fix: recall went from 77% to 94% and precision stayed at 84%. A checker rejects anything malformed, out of range or impossible, and the model gets one retry with the reason.</p>
+          <p class="weak">On brand-new questions it drops extra conditions, and it says "can't answer" to only 8 of 20 questions the data can't answer. A prompt that fixed part of that cost 24 points of recall, so it didn't ship.</p>
+        </div>
       </div>
-      <div class="fde" id="fde"></div>
+      <div class="claim">
+        <div class="fig">&minus;34%<small>8.76 m vs 13.25 m at 6 s</small></div>
+        <div>
+          <h3>Forecast error of the shipped model against constant velocity</h3>
+          <p>A small network over each agent's history and lane, scored on 1,338 val scenes. It is behind the 2021 LSTM baseline in the Argoverse 2 paper, which cuts constant-velocity error by 53% (different split).</p>
+        </div>
+      </div>
     </div>
+  </div>
+</section>
+
+<section class="paper band" id="gate">
+  <div class="wrap">
+    <p class="eyeline ink">Release gate</p>
+    <h2>A better average doesn't excuse a worse slice.</h2>
+    <p class="lead">Slices are programs in the same search language. A new model ships only if every slice is shown to be no worse, with retraining noise counted.</p>
+    <div class="gate">
+      <div>
+        <div class="dkey"><span><i style="background:var(--cv)"></i>constant velocity</span><span><i style="background:var(--lf)"></i>lane following</span><span><i style="background:var(--learned)"></i>learned, shipped</span></div>
+        <div class="dots" id="dots" role="img" aria-label="Final-position error 6 s ahead, per slice, for three models"></div>
+        <div class="axis"><span></span><div class="ticks" id="ticks"></div><span></span></div>
+        <p class="fine" style="color:var(--muted)">Final-position error 6 s ahead, metres, 1,338 val scenes. Lane following is 33% better than constant velocity on left turns but 13% worse on lane changes, so the gate says it isn't proven safe.</p>
+      </div>
+      <div class="aside">
+        <span class="num">3 of 12</span>
+        <h3>Identical models, blocked by chance</h3>
+        <p>Pairs trained the same way with only a new random seed, compared one model against one. Retraining alone moves a slice by up to 9%.</p>
+        <span class="num">0 of 10</span>
+        <h3>After counting seed-to-seed spread</h3>
+        <p>Groups of 3 seeds, on two scene sets. The price: on a small slice it can only prove a loss of about 20%. Smaller ones come out "not proven", never "passed".</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="paper band" id="engine">
+  <div class="wrap">
+    <p class="eyeline ink">Data engine</p>
+    <h2>The gate stopped my own models six times.</h2>
+    <p class="lead">Each round's plan and decision rule were written down before its result. "Not proven" stops a model just like "blocked": it ships only on "passed". One model shipped.</p>
+    <ol class="rounds">
+      <li><span class="n">Start</span><div><h3>Learned model against both baselines</h3><p>Better on every slice, overall 8.76 m against 13.25 m.</p></div><span class="plate ship">Shipped</span></li>
+      <li><span class="n">Round 2</span><div><h3>Weight the right turns it already had</h3><p>Right turns improved; other slices paid for it.</p></div><span class="plate block">Blocked</span></li>
+      <li><span class="n">Round 3</span><div><h3>Mine 1,389 right turns from 6,245 unused logs</h3><p>Against 1,389 random logs: right turns 8.5% better, overall no gain. Passed the first gate, then the stricter one couldn't rule out losses on left turns, lane changes, high speed and cyclists.</p></div><span class="plate np">Not proven</span></li>
+      <li><span class="n">Rounds 4&ndash;6</span><div><h3>Six paths with probabilities, nearby agents, every lane branch</h3><p>3.1 m best of six, but its single best guess is 3% worse than the shipped model's.</p></div><span class="plate np">Not proven</span></li>
+      <li><span class="n">Round 7</span><div><h3>Fix a biased acceleration input</h3><p>1.3% better overall on 5,504 fresh scenes, but a loss on braking and starting from a stop couldn't be ruled out.</p></div><span class="plate np">Not proven</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="finding band" aria-label="A finding in the data">
+  <div class="wrap">
+    <div class="fig">1.25 m</div>
+    <p>Positions bunch up over the first and last half-second of every track. Forecasts are scored at the last frame, which sits a median <b>1.25 m short</b> of where the car's own reported speed puts it (1,025 moving cars). The benchmark's miss threshold is 2 m.</p>
+  </div>
+</section>
+
+<section class="paper band" aria-label="Limits">
+  <div class="wrap">
+    <p class="eyeline ink">Limits</p>
+    <h2>What it doesn't do yet.</h2>
+    <ul class="limits">
+      <li>The shipped model makes one prediction and sees no other agents. The multi-path model that does isn't better at its single guess yet.</li>
+      <li>1,508 val scenes, about 6% of val, so numbers don't sit next to published tables.</li>
+      <li>Search recall is only roughly known; cut-in and lane change miss events.</li>
+      <li>One person labeled the 250-clip set.</li>
+      <li>No traffic-light state in this data, so "unprotected left" means a left turn with oncoming traffic present.</li>
+      <li>The LLM part was only tested with local 7&ndash;8B models.</li>
+    </ul>
   </div>
 </section>
 </main>
 
-<style>
-  .cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:44px; align-items:start; }
-  section.band { padding-bottom:56px; }
-  p { margin:0 0 12px; max-width:38em; }
-  .big { font:800 56px/1 var(--sign); display:block; margin-bottom:6px; }
-  .big small { font-size:20px; font-weight:600; color:var(--muted); }
-  .small { font-size:14px; color:var(--muted); }
-  @media (max-width:900px){ .cols{grid-template-columns:1fr; gap:24px} }
-</style>
-<section class="wrap band cols">
-  <div>
-    <h2>How often a match is right</h2>
-    <span class="big">94%<small> on unseen scenarios</small></span>
-    <p>Of 140 matches in 6,245 scenarios the rules were never tuned on, 132 really contain the event (95% CI 89&ndash;97%).
-      I labeled all 250 clips from the moving replays, without knowing which were matches; Claude labeled them separately from still plots,
-      and where both of us answered we agree on 84% (kappa 0.69).</p>
-    <p class="small">Recall is the weak side: in random unmatched clips, lane change, cut-in and jaywalking each missed 2 of 7&ndash;10.
-      Turns and pedestrian questions missed none.</p>
-  </div>
-  <div>
-    <h2>Plain English to a checked program</h2>
-    <span class="big">94%<small> recall, 24/24 valid</small></span>
-    <p>qwen3:8b, run locally, on 24 phrasings written before any fix: recall rose from 77% to 94% and valid programs from 21 to 24,
-      precision stayed at 84%. A program is never executed as code; a checker rejects anything
-      malformed, out of range, or that can't match, and the model gets one retry with the reason.</p>
-    <p class="small">Weak spots: on 20 new questions it drops extra conditions (44% of its matches agree with a reference program),
-      and it says "can't answer" to only 8 of 20 questions the data can't answer. A prompt that fixed some of this cost
-      24 points of recall, so it didn't ship.</p>
-  </div>
-</section>
-
-<style>
-  .slices { display:grid; gap:10px; }
-  .slice { display:grid; grid-template-columns:130px minmax(0,1fr); gap:10px; align-items:center; font-size:14px; }
-  .bars { display:grid; gap:3px; }
-  .bars div { height:12px; display:flex; align-items:center; }
-  .bars span { display:block; height:100%; }
-  .bars em { font-style:normal; font-size:12.5px; color:var(--muted); margin-left:6px; white-space:nowrap; }
-  .key2 { display:flex; gap:16px; flex-wrap:wrap; font-size:13.5px; color:var(--muted); margin:0 0 12px; }
-  .key2 i { display:inline-block; width:14px; height:10px; margin-right:5px; }
-</style>
-<section class="wrap band">
-  <h2>Ship or block, slice by slice</h2>
-  <div class="cols">
+<footer>
+  <div class="wrap"><div>
     <div>
-      <p>Every model change goes through a release gate. Slices are programs in the same search language, and a better average
-        doesn't excuse a worse slice. Final-position error 6 s ahead, 1,338 val scenarios with a vehicle to predict:</p>
-      <div class="key2"><span><i style="background:#9aa3ab"></i>constant velocity</span><span><i style="background:#d9b38c"></i>lane following</span><span><i style="background:var(--learned)"></i>learned (shipped)</span></div>
-      <div class="slices" id="slices"></div>
-      <p class="small" style="margin-top:12px">Lane following is 33% better than constant velocity on left turns but 13% worse on lane changes: the gate says not proven safe.
-        The learned model cuts constant-velocity error by 34%; the 2021 LSTM baseline in the Argoverse 2 paper cuts it by 53% (different split). It is behind that baseline.</p>
+      <p><a href="https://github.com/satya764/scenario-miner">github.com/satya764/scenario-miner</a>. MIT licence. Every number here is in the repo with the command that produces it.</p>
+      <p>Closest prior work: <a href="https://arxiv.org/abs/2505.20981">RefAV</a> (CVPR 2026), LLM-composed functions over the Argoverse 2 Sensor data.</p>
     </div>
     <div>
-      <span class="big">7 of 12</span>
-      <p>pairs of identically trained models (only the random seed differs) were blocked by the first version of the gate. Retraining alone moves a slice by up to 9%.
-        With a Holm correction it's 3 of 12, so single-model comparisons still aren't trusted.</p>
-      <span class="big">0 of 10</span>
-      <p>when the gate compares groups of 3 seeds and counts seed-to-seed spread, on each of two scenario sets (5 splits of the same 6 models, both directions).
-        The price: with 3 seeds it only proves a loss of about 20% on a small slice. Smaller ones come out "not proven", never "passed".</p>
+      <p>Scenes are drawn from <a href="https://www.argoverse.org/av2.html">Argoverse 2</a> Motion Forecasting data (Wilson et al., 2021), CC BY-NC-SA 4.0. Everything shown here is derived from it and shared under the same licence. Non-commercial.</p>
     </div>
-  </div>
-</section>
-
-<style>
-  ol.steps { list-style:none; counter-reset:s; margin:0; padding:0; }
-  ol.steps li { counter-increment:s; display:grid; grid-template-columns:40px 1fr; gap:6px; padding:12px 0; border-top:1px solid var(--rule); }
-  ol.steps li::before { content:counter(s); font:800 24px/1 var(--sign); }
-  .verdict { font:600 13px/1 var(--sign); padding:3px 7px; margin-left:6px; border:1.5px solid currentColor; white-space:nowrap; }
-  .blocked { color:var(--match); } .passed { color:var(--ok); }
-  .finding { background:var(--ink); color:var(--paper); padding:32px; display:grid; grid-template-columns:auto 1fr; gap:32px; align-items:center; }
-  .finding .big { color:#fff; font-size:84px; margin:0; }
-  .finding p { color:#dfe4e8; max-width:42em; margin:0; }
-  @media (max-width:900px){ .finding{grid-template-columns:1fr; gap:8px; padding:22px} .finding .big{font-size:60px} }
-</style>
-<section class="wrap band">
-  <h2>Mining the weak spot</h2>
-  <div class="cols">
-    <ol class="steps">
-      <li><div>The gate showed the model was worst on right turns: 13.28 m, against 8.76 m overall.</div></li>
-      <li><div>Weighting the right turns it already had: right turns improved, everything else paid for it. <span class="verdict blocked">blocked</span></div></li>
-      <li><div>Mining 6,245 unused logs with the same right-turn rule the gate uses found 1,389. Compared against 1,389 random logs, to test mined data against simply more data. On val: right turns 13.17 m to 12.05 m (&minus;8.5%), overall no gain. <span class="verdict passed">passed the old gate</span></div></li>
-      <li><div>Re-judged with the stricter gate: not proven safe on left turns, lane changes, high speed and cyclists nearby. So by its own rule it doesn't ship, and the shipped model went back to the first one. <span class="verdict blocked">not proven</span></div></li>
-    </ol>
-    <div>
-      <p>Each round's plan was written down before its result, including the ones that failed. Val was used in step 1 to find the weak
-        spot; after that, model choices were made on 1,000 held-back training scenarios and val was used once more, for the final check.</p>
-      <p class="small">A multi-path model (6 paths with probabilities, nearby agents, every lane branch) reaches 3.1 m best-of-6, but its single
-        best guess is 3% worse than the shipped model's, so it doesn't ship either.</p>
-    </div>
-  </div>
-</section>
-
-<section class="wrap band">
-  <div class="finding">
-    <span class="big">1.25 m</span>
-    <p>Positions bunch up over the first and last half-second of every track: for cars at steady speed, the first and last frame cover
-      about half the distance their reported speed implies. Forecasts are scored at the last frame, which sits a median 1.25 m short of
-      where the car's own speed puts it (1,025 moving focal vehicles). The miss threshold is 2 m.</p>
-  </div>
-</section>
-
-<style>
-  ul.limits { margin:0; padding-left:20px; columns:2; column-gap:44px; }
-  ul.limits li { break-inside:avoid; margin-bottom:8px; }
-  footer { padding:0 20px 44px; font-size:14px; color:var(--muted); }
-  footer .inner { border-top:3px solid var(--ink); padding-top:18px; max-width:1200px; margin:0 auto; }
-  @media (max-width:900px){ ul.limits{columns:1} }
-</style>
-<section class="wrap band">
-  <h2>What it doesn't do yet</h2>
-  <ul class="limits">
-    <li>One predicted path per agent; the benchmark also scores six.</li>
-    <li>The model sees no other agents, only its own past and its lane.</li>
-    <li>1,508 val scenarios, about 6% of val, so numbers don't sit next to published tables.</li>
-    <li>One person audited 40 clips. Jaywalking (60%) and pedestrian crossing (71%) are the weak questions.</li>
-    <li>No traffic-light state in this data, so "unprotected left" means a left turn with oncoming traffic present.</li>
-    <li>The LLM part was only tested with local 7&ndash;8B models.</li>
-  </ul>
-</section>
-<footer><div class="inner">
-  <p>Code: <a href="https://github.com/satya764/scenario-miner">github.com/satya764/scenario-miner</a> (MIT). Closest prior work:
-    <a href="https://arxiv.org/abs/2505.20981">RefAV</a> (CVPR 2026), LLM-composed functions over the Argoverse 2 Sensor data.</p>
-  <p>Scenes are drawn from <a href="https://www.argoverse.org/av2.html">Argoverse 2</a> Motion Forecasting data (Wilson et al., 2021),
-    CC BY-NC-SA 4.0. Everything shown here is derived from it and shared under the same license. Non-commercial.</p>
-</div></footer>
+  </div></div>
+</footer>
 
 <script>
 {
-const SHORT = { ego_left_turn:"left turn", ego_right_turn:"right turn", ego_hard_brake:"hard brake", ped_crossing_ahead:"pedestrian crosses ahead",
-  cut_in:"cut-in", ego_lane_change:"lane change", unprotected_left:"left across traffic", jaywalking:"jaywalking",
-  queued_behind_stopped:"queued behind a stopped car", cyclist_near:"cyclist within 5 m", bus_near:"bus within 10 m", ped_in_crosswalk_ahead:"pedestrian in crosswalk ahead" };
-const SLICES = [ ["all",13.25,12.84,8.76], ["turning left",23.71,15.97,13.07], ["turning right",21.17,16.21,13.28],
+const HERO = { file: "01097a43" };
+const SHORT = { ego_left_turn:"Left turn", ego_right_turn:"Right turn", ego_hard_brake:"Hard brake", ped_crossing_ahead:"Pedestrian crosses ahead",
+  cut_in:"Another car cuts in", ego_lane_change:"Lane change", unprotected_left:"Left turn across traffic", jaywalking:"Jaywalking",
+  queued_behind_stopped:"Queued behind a stopped car", cyclist_near:"Cyclist within 5 m", bus_near:"Bus within 10 m", ped_in_crosswalk_ahead:"Pedestrian in crosswalk ahead" };
+const SLICES = [ ["all scenes",13.25,12.84,8.76], ["turning left",23.71,15.97,13.07], ["turning right",21.17,16.21,13.28],
   ["changing lanes",12.12,13.68,8.66], ["braking",20.50,19.60,11.84], ["accelerating",17.48,16.14,10.95],
   ["at intersection",14.31,13.97,9.56], ["stopped 2 s",12.54,12.43,8.15], ["high speed",10.34,11.63,9.52],
   ["cyclist nearby",12.36,12.10,7.73], ["bus nearby",13.85,12.68,9.05] ];
-const PRED = { "constant velocity":"#9aa3ab", "lane following":"#d9b38c", "learned":"#6741d9" };
+const PRED = { "constant velocity":"#8c99a0", "lane following":"#b89b72", "learned":"#ffb020" };
 const SIZE = { av:[4.6,1.95], vehicle:[4.5,1.9], bus:[11,2.6], cyclist:[1.8,0.7], motorcyclist:[2.2,0.8] };
-const FILL = { av:"#1f5fbf", vehicle:"#7a828a", bus:"#e8a317", cyclist:"#ae3ec9", motorcyclist:"#ae3ec9", pedestrian:"#2b8a3e" };
+const FILL = { av:"#4cc3ff", vehicle:"#5d707b", bus:"#e8a317", cyclist:"#c38bff", motorcyclist:"#c38bff", pedestrian:"#9be38a" };
+const MATCH = "#ff3d7f";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cache = {};
 
-let Q = [], cur = null, scen = null, t = 0, playing = false, last = 0, showLlm = false, cache = {};
-const cv = $("cv"), ctx = cv.getContext("2d");
-
-// slice bars
+// ---------- the gate dot plot
 {
-  const max = 24;
-  $("slices").innerHTML = SLICES.map(([n,a,b,c]) => `<div class="slice"><span>${n}</span><div class="bars">${
-    [[a,"#9aa3ab"],[b,"#d9b38c"],[c,"#6741d9"]].map(([v,col]) => `<div><span style="width:${(v/max*100).toFixed(1)}%;background:${col}"></span><em>${v.toFixed(2)} m</em></div>`).join("")}</div></div>`).join("");
+  const max = 25, x = v => (v / max * 100).toFixed(2) + "%";
+  $("dots").innerHTML = SLICES.map(([n, a, b, c]) => {
+    const lo = Math.min(a, b, c), hi = Math.max(a, b, c);
+    return `<div class="drow"><span>${n}</span><div class="lane"><span class="seg" style="left:${x(lo)};width:${((hi - lo) / max * 100).toFixed(2)}%"></span>${
+      [[a, "#8c99a0", "constant velocity"], [b, "#b89b72", "lane following"], [c, "#ffb020", "learned"]].map(([v, col, k]) =>
+        `<span class="pt" style="left:${x(v)};background:${col}" title="${n}, ${k}: ${v.toFixed(2)} m"></span>`).join("")}</div><span class="val">${c.toFixed(2)} m</span></div>`;
+  }).join("");
+  $("ticks").innerHTML = [0, 5, 10, 15, 20].map(v => `<span style="left:${x(v)}">${v} m</span>`).join("");
 }
+
+// ---------- scene data
+function prep(s) {
+  if (s._ready) return s;
+  const pts = a => { const o = []; for (let k = 0; k < a.length; k += 2) o.push([a[k] / 10, a[k + 1] / 10]); return o; };
+  s.A = s.areas.map(pts); s.C = s.crosswalks.map(pts); s.L = s.lanes.map(pts);
+  s.T = s.tracks.map(tr => ({ ...tr, P: pts(tr.xy), H: tr.h.map(v => v / 100) }));
+  s.av = s.T.find(x => x.type === "av");
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  s.av.P.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+  if (s.prediction) {
+    s.truth = pts(s.prediction.truth);
+    s.models = Object.entries(s.prediction.models).map(([k, v]) => [k, pts(v.xy), v.fde]);
+    s.focal = s.T.find(x => x.id === s.prediction.focal);
+  }
+  s.box = [x0 - 18, y0 - 18, x1 + 18, y1 + 18];
+  if (s.prediction && s.focal) {  // the hero frames the forecast: the car's last 3 s, the forecasts and what happened
+    let a = 1e9, b = 1e9, c = -1e9, e = -1e9;
+    const k = 49 - s.focal.start;
+    [...s.focal.P.slice(Math.max(0, k - 30), k + 1), ...s.truth, ...s.models.flatMap(m => m[1])].forEach(([x, y]) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); e = Math.max(e, y); });
+    s.fbox = [a - 6, b - 6, c + 10, e + 6];
+  }
+  s._ready = true;
+  return s;
+}
+async function getScene(file) {
+  if (!cache[file]) cache[file] = prep(await (await fetch(`s/${file}.json`)).json());
+  return cache[file];
+}
+
+// ---------- drawing, shared by the hero and the console
+function makeView(cv, opts) {
+  const g = cv.getContext("2d");
+  const v = { scen: null, t: 0, q: null, opts };
+  v.fit = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); v.draw(); };
+  v.draw = () => {
+    const W = cv.width, H = cv.height, d = devicePixelRatio || 1;
+    g.fillStyle = opts.bg; g.fillRect(0, 0, W, H);
+    const s0 = v.scen; if (!s0) return;
+    let [x0, y0, x1, y1] = opts.focus === "forecast" && s0.fbox ? s0.fbox : s0.box;
+    // the hero keeps the scene in its own region, clear of the headline and the note
+    const [aL, aT, aR, aB] = (typeof opts.area === "function" ? opts.area() : opts.area) || [0, 0, 1, 1];
+    const RW = W * (aR - aL), RH = H * (aB - aT);
+    const sc = Math.min(RW / (x1 - x0), RH / (y1 - y0)) * (opts.zoom || 1);
+    const ox = W * aL + (RW - (x1 - x0) * sc) / 2, oy = H * (1 - aB) + (RH - (y1 - y0) * sc) / 2;
+    const X = x => ox + (x - x0) * sc, Y = y => H - (oy + (y - y0) * sc);
+    const poly = (p, fill) => { g.beginPath(); p.forEach(([x, y], k) => k ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); g.closePath(); g.fillStyle = fill; g.fill(); };
+    const line = (p, col, w, dash) => { g.beginPath(); p.forEach(([x, y], k) => k ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)));
+      g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); };
+    s0.A.forEach(p => poly(p, "#1b2c36"));
+    s0.C.forEach(p => poly(p, "rgba(255,255,255,.13)"));
+    s0.L.forEach(p => line(p, "rgba(220,227,225,.16)", Math.max(1, sc * 0.12)));
+    const t = v.t;
+    const mm = (v.q && s0.matched[v.q]) || {}, m = mm.s || {}, rel = mm.r || {};
+    const on = (set, id) => (set[id] || []).some(([a, b]) => t >= a && t <= b);
+    for (const tr of s0.T) {
+      const k = t - tr.start;
+      if (k < 0 || k >= tr.P.length) continue;
+      const isHit = on(m, tr.id), isRel = !isHit && on(rel, tr.id);
+      const col = isHit ? MATCH : FILL[tr.type] || "#5d707b";
+      const tail = tr.P.slice(Math.max(0, k - 14), k + 1);
+      if (tail.length > 1) line(tail, isHit ? "rgba(255,61,127,.55)" : tr.type === "av" ? "rgba(76,195,255,.5)" : "rgba(143,161,171,.22)", Math.max(1.5, sc * 0.3));
+      const [x, y] = tr.P[k], h = tr.H[k];
+      if (isHit || isRel) {
+        g.beginPath(); g.arc(X(x), Y(y), Math.max(10 * d, sc * 3.4), 0, 7);
+        g.strokeStyle = "rgba(255,61,127,.75)"; g.lineWidth = 2 * d; g.setLineDash(isRel ? [5 * d, 4 * d] : []); g.stroke(); g.setLineDash([]);
+      }
+      if (tr.type === "pedestrian") { g.beginPath(); g.arc(X(x), Y(y), Math.max(2.5 * d, sc * 0.55), 0, 7); g.fillStyle = col; g.fill(); continue; }
+      const [L, Wd] = SIZE[tr.type] || SIZE.vehicle;
+      g.save(); g.translate(X(x), Y(y)); g.rotate(-h);
+      if (tr.type === "av") { g.shadowColor = "rgba(76,195,255,.7)"; g.shadowBlur = 14 * d; }
+      g.fillStyle = col; g.beginPath(); g.roundRect(-L / 2 * sc, -Wd / 2 * sc, L * sc, Wd * sc, Math.min(3 * d, sc * 0.5)); g.fill();
+      g.shadowBlur = 0;
+      g.fillStyle = "rgba(255,255,255,.8)"; g.fillRect(L / 2 * sc - Math.max(1.5, sc * 0.45), -Wd / 2 * sc + 1, Math.max(1.5, sc * 0.45), Wd * sc - 2);
+      g.restore();
+    }
+    // forecasts appear at 5 s, when the models make them
+    if (s0.prediction && s0.focal && t >= 49) {
+      const now = s0.focal.P[49 - s0.focal.start];
+      const grow = opts.grow ? Math.min(1, (t - 49) / 12) : 1;
+      const cut = p => p.slice(0, Math.max(1, Math.round(p.length * grow)));
+      const lab = [];
+      s0.models.forEach(([k, p, e]) => {
+        const q = [now, ...cut(p)];
+        line(q, PRED[k], Math.max(2.5 * d, sc * 0.4));
+        const end = q[q.length - 1]; g.beginPath(); g.arc(X(end[0]), Y(end[1]), Math.max(4 * d, sc * 0.75), 0, 7); g.fillStyle = PRED[k]; g.fill();
+        if (grow === 1 && opts.labels) lab.push([X(end[0]), Y(end[1]), `${e.toFixed(1)} m`, PRED[k]]);
+      });
+      const tq = [now, ...cut(s0.truth)];
+      line(tq, "#ffffff", Math.max(2 * d, sc * 0.32), [7 * d, 6 * d]);
+      const te = tq[tq.length - 1];
+      g.beginPath(); g.arc(X(te[0]), Y(te[1]), Math.max(5 * d, sc * 0.9), 0, 7); g.strokeStyle = "#fff"; g.lineWidth = 2 * d; g.stroke();
+      if (grow === 1 && opts.labels) {
+        g.font = `600 ${13 * d}px Overpass, sans-serif`; g.textAlign = "left";
+        lab.forEach(([lx, ly, txt, col]) => { g.fillStyle = col; g.fillText(txt, lx + 10 * d, ly + 4 * d); });
+        g.fillStyle = "#fff"; g.fillText("what happened", X(te[0]) + 12 * d, Y(te[1]) + 4 * d);
+      }
+    }
+    if (opts.scale) {
+      g.fillStyle = "rgba(220,227,225,.7)"; g.fillRect(14 * d, H - 16 * d, 10 * sc, 2 * d);
+      g.font = `${12 * d}px Overpass, sans-serif`; g.textAlign = "left"; g.fillText("10 m", 14 * d, H - 22 * d);
+    }
+  };
+  new ResizeObserver(v.fit).observe(cv);
+  return v;
+}
+
+// ---------- hero
+const hero = makeView($("hero"), { bg: "#0d1a21", area: () => innerWidth > 900 ? [0.56, 0.1, 0.97, 0.6] : [0.05, 0.08, 0.95, 0.5], focus: "forecast", grow: true, labels: true });
+getScene(HERO.file).then(s => {
+  hero.scen = s; hero.q = null;  // the hero is about the forecast, not a search match
+  const f = Object.fromEntries(s.models.map(([k, , e]) => [k, e]));
+  $("hcv").textContent = f["constant velocity"].toFixed(1) + " m off";
+  $("hlf").textContent = f["lane following"].toFixed(1) + " m off";
+  $("hle").textContent = f["learned"].toFixed(1) + " m off";
+  if (still) { hero.t = 109; hero.draw(); return; }
+  let last = 0, hold = 0;
+  const loop = now => {
+    if (now - last >= 90) {
+      last = now;
+      if (hero.t >= 109) { if (++hold > 22) { hero.t = 0; hold = 0; } } else hero.t++;
+      hero.draw();
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}).catch(() => {});
+
+// ---------- console
+const view = makeView($("cv"), { bg: "#17262f", scale: true, grow: false, labels: false });
+let Q = [], cur = null, playing = false, last = 0, showLlm = false;
 
 function pretty(o, ind = "") {
   if (Array.isArray(o)) return "[" + o.map(v => pretty(v, ind)).join(", ") + "]";
   if (o && typeof o === "object") {
     const keys = Object.keys(o), pad = ind + "  ";
-    const simple = keys.every(k => typeof o[k] !== "object");
-    if (simple) return "{" + keys.map(k => `<span class="k">"${esc(k)}"</span>: ${pretty(o[k], pad)}`).join(", ") + "}";
+    if (keys.every(k => typeof o[k] !== "object")) return "{" + keys.map(k => `<span class="k">"${esc(k)}"</span>: ${pretty(o[k], pad)}`).join(", ") + "}";
     return "{\n" + keys.map(k => `${pad}<span class="k">"${esc(k)}"</span>: ${pretty(o[k], pad)}`).join(",\n") + "\n" + ind + "}";
   }
   if (typeof o === "string") return `<span class="s">"${esc(o)}"</span>`;
   return `<span class="n">${esc(o)}</span>`;
 }
-
 function showProgram() {
   const p = showLlm && cur.llm ? cur.llm.program : cur.program;
   $("tabRef").setAttribute("aria-pressed", String(!showLlm));
   $("tabLlm").setAttribute("aria-pressed", String(showLlm));
   $("llmFor").hidden = !showLlm;
-  if (showLlm) $("llmFor").innerHTML = cur.llm ? `For <b>&ldquo;${esc(cur.llm.phrasing)}&rdquo;</b>, recorded run:` : "No recorded translation.";
+  if (showLlm) $("llmFor").innerHTML = cur.llm ? `For &ldquo;${esc(cur.llm.phrasing)}&rdquo;, a wording it never saw while it was being tuned:` : "No recorded translation.";
   $("prog").innerHTML = p ? pretty(p) : "(no valid program)";
 }
-
-function pick(i, keepText) {
+function pick(i) {
   cur = Q[i];
-  if (!keepText) $("q").value = cur.text;
-  [...$("chips").children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+  [...$("qs").querySelectorAll("button")].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
   showProgram();
   const h = cur.held_out;
-  const acc = cur.measured ? "Measured by distance, so no judgment call" : h[1] ? `${h[0]} of ${h[1]} held-out matches correct` : "No held-out matches labeled yet";
-  $("count").innerHTML = `<b>${cur.matches_total}</b> of 1,508 scenarios match. ${esc(acc)}.`;
-  $("res").innerHTML = cur.results.map((r, j) => `<li><button data-j="${j}"><span class="sid">${esc(r.id.slice(0,8))}</span>
-    <span class="when">${r.start_s.toFixed(1)}&ndash;${r.end_s.toFixed(1)} s</span><span class="tag ${r.status}">${r.status}</span></button></li>`).join("");
+  const acc = cur.measured ? "Measured by distance, so there's no judgment call." : h[1] ? `${h[0]} of ${h[1]} held-out matches checked correct.` : "No held-out matches checked yet.";
+  $("count").innerHTML = `<b>${cur.matches_total}</b> of 1,508 scenes match. ${esc(acc)}`;
+  $("res").innerHTML = cur.results.map((r, j) => `<li><button data-j="${j}" title="${esc(r.status)}"><span class="dot ${r.status}"></span>${esc(r.id.slice(0, 8))}</button></li>`).join("");
   [...$("res").querySelectorAll("button")].forEach(b => b.addEventListener("click", () => load(+b.dataset.j)));
   if (cur.results.length) load(0);
 }
-
 async function load(j) {
   const r = cur.results[j];
   [...$("res").querySelectorAll("button")].forEach((b, k) => b.setAttribute("aria-pressed", String(k === j)));
-  $("loading").hidden = false; $("loading").textContent = "Loading scenario";
-  try {
-    if (!cache[r.id]) { const res = await fetch(`s/${r.id.slice(0,8)}.json`); cache[r.id] = await res.json(); }
-  } catch (e) { $("loading").textContent = "Couldn't load this scenario."; return; }
-  scen = cache[r.id];
-  prep(scen);
+  $("loading").hidden = false; $("loading").textContent = "Loading scene";
+  try { view.scen = await getScene(r.id.slice(0, 8)); } catch (e) { $("loading").textContent = "Couldn't load this scene."; return; }
+  view.q = cur.id;
   $("loading").hidden = true;
-  t = Math.max(0, Math.round(r.start_s * 10) - 10);
-  windows();
-  fde();
-  setPlaying(true);
-  draw();
+  view.t = Math.max(0, Math.round(r.start_s * 10) - 10);
+  windows(); readout(); setPlaying(!still); view.draw(); sync();
 }
-
-function prep(s) {
-  if (s._ready) return;
-  const pts = a => { const o = []; for (let k = 0; k < a.length; k += 2) o.push([a[k] / 10, a[k + 1] / 10]); return o; };
-  s.A = s.areas.map(pts); s.C = s.crosswalks.map(pts); s.L = s.lanes.map(pts);
-  s.T = s.tracks.map(tr => ({ ...tr, P: pts(tr.xy), H: tr.h.map(v => v / 100) }));
-  const av = s.T.find(x => x.type === "av");
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  av.P.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
-  s.box = [x0 - 22, y0 - 22, x1 + 22, y1 + 22];
-  s.av = av;
-  if (s.prediction) {
-    s.truth = pts(s.prediction.truth);
-    s.models = Object.entries(s.prediction.models).map(([k, v]) => [k, pts(v.xy), v.fde]);
-  }
-  s._ready = true;
-}
-
 function windows() {
   const sc = $("scrub");
   sc.querySelectorAll(".win").forEach(e => e.remove());
-  const m = (scen.matched[cur.id] || {}).s || {};
-  const spans = [];
-  Object.values(m).forEach(rs => rs.forEach(r => spans.push(r)));
+  const m = (view.scen.matched[cur.id] || {}).s || {}, spans = [];
+  Object.values(m).forEach(rs => rs.forEach(r => spans.push([...r])));
   spans.sort((a, b) => a[0] - b[0]);
   const merged = [];
-  spans.forEach(r => { const l = merged[merged.length - 1]; if (l && r[0] <= l[1] + 1) l[1] = Math.max(l[1], r[1]); else merged.push([...r]); });
+  spans.forEach(r => { const l = merged[merged.length - 1]; if (l && r[0] <= l[1] + 1) l[1] = Math.max(l[1], r[1]); else merged.push(r); });
   merged.forEach(([a, b]) => { const d = document.createElement("div"); d.className = "win";
-    d.style.left = (a / 109 * 100) + "%"; d.style.width = (Math.max(1, b - a) / 109 * 100) + "%"; sc.insertBefore(d, $("t")); });
-  $("obs").style.width = (49 / 109 * 100) + "%";
+    d.style.left = (a / 109 * 100) + "%"; d.style.width = (Math.max(1, b - a) / 109 * 100) + "%"; sc.insertBefore(d, $("knob")); });
 }
-
-function fde() {
-  if (!scen.prediction) { $("fde").innerHTML = `<p class="small">No full future for the focal agent in this scenario, so no forecast.</p>`; return; }
-  $("fde").innerHTML = scen.models.map(([k, , e]) => `<div style="border-color:${PRED[k]}"><b>${e.toFixed(2)} m</b>${esc(k)} error at 6 s</div>`).join("");
+function readout() {
+  const s = view.scen;
+  if (!s.prediction) { $("fde").innerHTML = `<p class="fine" style="grid-column:1/-1">No full future for the forecast car in this scene, so no forecast is scored.</p>`; return; }
+  const name = { "constant velocity":"constant velocity", "lane following":"lane following", "learned":"learned, shipped" };
+  $("fde").innerHTML = s.models.map(([k, , e]) => `<div style="border-color:${PRED[k]}"><b>${e.toFixed(1)} m</b>${name[k]}, off at 6 s</div>`).join("");
 }
-
-function fit() {
-  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
-  draw();
-}
-
-function draw() {
-  $("t").value = t; $("clock").textContent = (t / 10).toFixed(1) + " s";
-  if (!scen) return;
-  const W = cv.width, H = cv.height, [x0, y0, x1, y1] = scen.box;
-  const s = Math.min(W / (x1 - x0), H / (y1 - y0)), ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
-  const X = x => ox + (x - x0) * s, Y = y => H - (oy + (y - y0) * s);
-  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
-  const poly = (p, fill) => { ctx.beginPath(); p.forEach(([x, y], k) => k ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
-  const line = (p, col, w, dash) => { ctx.beginPath(); p.forEach(([x, y], k) => k ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)));
-    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); };
-  scen.A.forEach(p => poly(p, "#e4e8eb"));
-  scen.C.forEach(p => poly(p, "#ffe3c2"));
-  scen.L.forEach(p => line(p, "#c6ced4", Math.max(1, s * 0.12)));
-  line(scen.av.P, "rgba(31,95,191,.45)", Math.max(1, s * 0.2), [s * 0.8, s * 1.2]);
-  const mm = scen.matched[cur.id] || {}, m = mm.s || {}, rel = mm.r || {};
-  const on = (set, id) => (set[id] || []).some(([a, b]) => t >= a && t <= b);
-  const hit = id => on(m, id);
-  for (const tr of scen.T) {
-    const k = t - tr.start;
-    if (k < 0 || k >= tr.P.length) continue;
-    const tail = tr.P.slice(Math.max(0, k - 10), k + 1);
-    const isHit = hit(tr.id), isRel = !isHit && on(rel, tr.id), col = isHit ? "#c2255c" : FILL[tr.type] || "#888";
-    if (tail.length > 1) line(tail, isHit ? "rgba(194,37,92,.5)" : "rgba(90,100,110,.25)", Math.max(1, s * 0.25));
-    const [x, y] = tr.P[k], h = tr.H[k];
-    if (isHit || isRel) { ctx.beginPath(); ctx.arc(X(x), Y(y), Math.max(9, s * 3.2), 0, 7); ctx.strokeStyle = "rgba(194,37,92,.6)";
-      ctx.lineWidth = 2; ctx.setLineDash(isRel ? [4, 3] : []); ctx.stroke(); ctx.setLineDash([]); }
-    if (tr.type === "pedestrian") {
-      ctx.beginPath(); ctx.arc(X(x), Y(y), Math.max(2.5, s * 0.5), 0, 7); ctx.fillStyle = col; ctx.fill();
-    } else {
-      const [L, Wd] = SIZE[tr.type] || SIZE.vehicle;
-      ctx.save(); ctx.translate(X(x), Y(y)); ctx.rotate(-h);
-      ctx.fillStyle = col; ctx.fillRect(-L / 2 * s, -Wd / 2 * s, L * s, Wd * s);
-      ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(L / 2 * s - Math.max(1.5, s * 0.5), -Wd / 2 * s, Math.max(1.5, s * 0.5), Wd * s);
-      ctx.restore();
-      if (tr.type === "av") { ctx.font = `600 ${Math.max(11, s * 1.6)}px Overpass, sans-serif`; ctx.fillStyle = "#1f5fbf"; ctx.textAlign = "center";
-        ctx.fillText("AV", X(x), Y(y) - Math.max(10, s * 2.2)); }
-    }
-  }
-  if ($("showPred").checked && scen.prediction && t >= 49) {
-    const f = scen.T.find(x => x.id === scen.prediction.focal);
-    if (f) {
-      const now = f.P[49 - f.start];
-      const join = p => [now, ...p];
-      scen.models.forEach(([k, p]) => { line(join(p), PRED[k], Math.max(2, s * 0.35));
-        const e = p[p.length - 1]; ctx.beginPath(); ctx.arc(X(e[0]), Y(e[1]), Math.max(3.5, s * 0.7), 0, 7); ctx.fillStyle = PRED[k]; ctx.fill(); });
-      line(join(scen.truth), "#17202a", Math.max(2, s * 0.3), [6, 5]);
-      const e = scen.truth[scen.truth.length - 1];
-      ctx.beginPath(); ctx.arc(X(e[0]), Y(e[1]), Math.max(4, s * 0.8), 0, 7); ctx.strokeStyle = "#17202a"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.font = `600 ${Math.max(11, s * 1.4)}px Overpass, sans-serif`; ctx.fillStyle = "#17202a"; ctx.textAlign = "left";
-      ctx.fillText("what happened", X(e[0]) + 8, Y(e[1]) + 4);
-    }
-  }
-  ctx.fillStyle = "#17202a"; ctx.fillRect(12, H - 14, 10 * s, 3);
-  ctx.font = "12px Public Sans, sans-serif"; ctx.textAlign = "left"; ctx.fillText("10 m", 12, H - 20);
-}
-
+function sync() { $("t").value = view.t; $("clock").textContent = (view.t / 10).toFixed(1) + " s"; $("knob").style.left = (view.t / 109 * 100) + "%"; }
 function setPlaying(p) {
   playing = p;
   $("play").setAttribute("aria-label", p ? "Pause" : "Play");
-  $("playIcon").innerHTML = p ? '<rect x="1" y="1" width="5" height="16" fill="currentColor"/><rect x="10" y="1" width="5" height="16" fill="currentColor"/>' : '<path d="M1 1l14 8-14 8z" fill="currentColor"/>';
+  $("playIcon").innerHTML = p ? '<rect x="2" y="1" width="4" height="16" fill="currentColor"/><rect x="10" y="1" width="4" height="16" fill="currentColor"/>' : '<path d="M2 1l13 8-13 8z" fill="currentColor"/>';
   if (p) { last = performance.now(); requestAnimationFrame(tick); }
 }
 function tick(now) {
   if (!playing) return;
-  const step = 100 / ($("fast").checked ? 2 : 1);
-  if (now - last >= step) { t = t >= 109 ? 0 : t + 1; last = now; draw(); }
+  if (now - last >= 100) { view.t = view.t >= 109 ? 0 : view.t + 1; last = now; view.draw(); sync(); }
   requestAnimationFrame(tick);
 }
-
-// search
-function score(qq, words) {
-  const hay = [qq.text, ...qq.paraphrases, SHORT[qq.id], qq.llm ? qq.llm.phrasing : ""].join(" ").toLowerCase();
-  return words.reduce((n, w) => n + (hay.includes(w) ? (w.length > 3 ? 2 : 1) : 0), 0);
-}
-let sel = 0, hits = [];
-function suggest() {
-  const words = $("q").value.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 1 && !["the","a","an","of","to","in","is","car","self","driving"].includes(w));
-  const box = $("sugg");
-  if (!words.length) { box.hidden = true; hits = []; return; }
-  hits = Q.map((qq, i) => [score(qq, words), i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 5).map(x => x[1]);
-  sel = 0;
-  box.innerHTML = hits.length ? hits.map((i, k) => `<li><button data-i="${i}" class="${k === 0 ? "on" : ""}">${esc(Q[i].text)}<small>${Q[i].matches_total} matches</small></button></li>`).join("")
-    : `<li><button disabled>No indexed question fits. Try: braking, turn, pedestrian, bus, cyclist, lane.</button></li>`;
-  box.hidden = false;
-  box.querySelectorAll("button[data-i]").forEach(b => b.addEventListener("mousedown", e => { e.preventDefault(); box.hidden = true; pick(+b.dataset.i); }));
-}
-$("q").addEventListener("input", suggest);
-$("q").addEventListener("keydown", e => {
-  const box = $("sugg");
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!hits.length) return; e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
-    box.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", k === sel)); }
-  if (e.key === "Enter" && hits.length) { e.preventDefault(); box.hidden = true; pick(hits[sel]); }
-  if (e.key === "Escape") box.hidden = true;
-});
-$("q").addEventListener("blur", () => setTimeout(() => $("sugg").hidden = true, 100));
-
 $("tabRef").addEventListener("click", () => { showLlm = false; showProgram(); });
 $("tabLlm").addEventListener("click", () => { showLlm = true; showProgram(); });
 $("play").addEventListener("click", () => setPlaying(!playing));
-$("t").addEventListener("input", e => { setPlaying(false); t = +e.target.value; draw(); });
-$("showPred").addEventListener("change", draw);
-document.addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT" && e.target.type !== "range" && e.target.type !== "checkbox") return;
-  if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
-  if (e.key === "ArrowRight" && e.target.type !== "range") { setPlaying(false); t = Math.min(109, t + 1); draw(); }
-  if (e.key === "ArrowLeft" && e.target.type !== "range") { setPlaying(false); t = Math.max(0, t - 1); draw(); }
-});
-const ro = new ResizeObserver(fit); ro.observe(cv);
+$("t").addEventListener("input", e => { setPlaying(false); view.t = +e.target.value; view.draw(); sync(); });
 
 fetch("index.json").then(r => r.json()).then(d => {
   Q = d.questions;
-  $("chips").innerHTML = Q.map(qq => `<button aria-pressed="false">${esc(SHORT[qq.id] || qq.id)}</button>`).join("");
-  [...$("chips").children].forEach((b, i) => b.addEventListener("click", () => pick(i)));
-  pick(Q.findIndex(x => x.id === "unprotected_left"));
+  $("qs").innerHTML = Q.map(qq => `<li><button aria-pressed="false">${esc(SHORT[qq.id] || qq.id)}<small>${qq.matches_total} scenes</small></button></li>`).join("");
+  [...$("qs").querySelectorAll("button")].forEach((b, i) => b.addEventListener("click", () => pick(i)));
+  pick(Q.findIndex(x => x.id === "cut_in"));
 }).catch(() => { $("loading").textContent = "Couldn't load the index."; });
 }
 </script>
