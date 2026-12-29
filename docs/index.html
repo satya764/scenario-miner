@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>scenario-miner: search driving logs, check every answer</title>
-<meta name="claude:search" content="An interactive scenario search tool over self-driving car logs. Type or pick a plain-English question, see the program it becomes and every matching scenario, then play a top-down replay of the scene with the matched road users highlighted and the 6-second forecasts of three prediction models drawn against what really happened. Below it, the release gate's per-slice results and a data-engine experiment. A light map-style console, like an internal AV data tool.">
+<meta property="og:title" content="scenario-miner: find risky driving moments, block models that get worse at them">
+<meta property="og:description" content="Plain-English search over Argoverse 2 driving logs, a per-slice release gate for prediction models, and a measured data-engine loop.">
+<meta property="og:image" content="https://satya764.github.io/scenario-miner/og.png">
+<meta property="og:url" content="https://satya764.github.io/scenario-miner/">
+<meta name="twitter:card" content="summary_large_image">
+<title>scenario-miner: find risky driving moments, block models that get worse at them</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/overpass@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/overpass@5/800.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/public-sans@5/400.css">
@@ -35,7 +39,7 @@
 </style>
 <header class="wrap top">
   <h1>scenario-miner</h1>
-  <p>Search 1,508 real Argoverse 2 driving scenarios in plain English, replay what matched, and compare prediction models against what actually happened.</p>
+  <p>Finds risky driving moments in 1,508 real Argoverse 2 scenarios, and blocks prediction models that get worse at them. Pick a question, replay what matched, compare forecasts with what actually happened.</p>
   <a href="https://github.com/satya764/scenario-miner">Code on GitHub</a>
 </header>
 
@@ -96,11 +100,11 @@
 <main class="wrap">
 <section class="tool" aria-label="Scenario search">
   <div class="ask">
-    <label class="label" for="q">Ask the logs</label>
-    <input id="q" type="search" autocomplete="off" placeholder="e.g. the AV slams on the brakes" aria-autocomplete="list" aria-controls="sugg">
+    <label class="label" for="q">Find one of the 12 indexed questions</label>
+    <input id="q" type="search" autocomplete="off" placeholder="type to filter, e.g. brakes, cut, pedestrian" aria-autocomplete="list" aria-controls="sugg">
     <ul class="sugg" id="sugg" hidden></ul>
     <div class="chips" id="chips"></div>
-    <p class="note">Your words are matched to the 12 indexed questions. Writing a program for new wording runs a local LLM, so it isn't live here; the LLM tab shows what qwen3:8b wrote for wording it never saw while it was being tuned.</p>
+    <p class="note">This page can't run the LLM, so typing only filters the 12 questions that were run ahead of time. The command-line search turns any wording into a program; the "LLM wrote" tab shows what qwen3:8b wrote for wording it never saw while it was being tuned.</p>
   </div>
   <div class="grid">
     <div class="side">
@@ -159,16 +163,19 @@
   <div>
     <h2>How often a match is right</h2>
     <span class="big">87%<small> on held-out clips</small></span>
-    <p>Of 61 matches in scenarios the rules were never tuned on, 53 really contain the event (95% CI 76&ndash;93%).
-      Claude labeled each clip without seeing what was matched; I re-checked 40 at random, also blind, and we agree on 81% (kappa 0.57).</p>
-    <p class="small">Recall isn't claimed: the labeled sample over-represents matches. 0 of 38 random unmatched clips had the event, which caps misses at about 9% of unmatched clips.</p>
+    <p>Of 46 matches in held-out scenarios, 40 really contain the event (95% CI 74&ndash;94%). That's a small sample, and a larger one is in progress.
+      Claude labeled each clip without seeing what was matched; I re-checked 40 at random, also blind: 75% agreement (81% on the 32 that weren't ambiguous, kappa 0.57).</p>
+    <p class="small">Recall isn't claimed: the labeled sample over-represents matches. 1 of 34 random unmatched held-out clips had the event (at most 15% of unmatched clips, 95% CI).</p>
   </div>
   <div>
     <h2>Plain English to a checked program</h2>
-    <span class="big">92%<small> recall, 24/24 valid</small></span>
-    <p>qwen3:8b, run locally, on 24 phrasings written before any fix: precision 83%, recall 92% on the labeled sample
-      (80% recall and 21/24 valid before the fixes). A program is never executed as code; a checker rejects anything
-      malformed, out of range, or that can never match, and the model gets one retry with the reason.</p>
+    <span class="big">94%<small> recall, 24/24 valid</small></span>
+    <p>qwen3:8b, run locally, on 24 phrasings written before any fix: recall rose from 77% to 94% and valid programs from 21 to 24,
+      precision stayed at 84%. A program is never executed as code; a checker rejects anything
+      malformed, out of range, or that can't match, and the model gets one retry with the reason.</p>
+    <p class="small">Weak spots: on 20 new questions it drops extra conditions (44% of its matches agree with a reference program),
+      and it says "can't answer" to only 8 of 20 questions the data can't answer. A prompt that fixed some of this cost
+      24 points of recall, so it didn't ship.</p>
   </div>
 </section>
 
@@ -190,16 +197,16 @@
         doesn't excuse a worse slice. Final-position error 6 s ahead, 1,338 val scenarios with a vehicle to predict:</p>
       <div class="key2"><span><i style="background:#9aa3ab"></i>constant velocity</span><span><i style="background:#d9b38c"></i>lane following</span><span><i style="background:var(--learned)"></i>learned (shipped)</span></div>
       <div class="slices" id="slices"></div>
-      <p class="small" style="margin-top:12px">Lane following is 33% better than constant velocity on left turns but 13% worse on lane changes, so the gate blocks it.
-        The learned model is about at the 2021 LSTM baseline in the Argoverse 2 paper (8.28 m, different split), well behind current models.</p>
+      <p class="small" style="margin-top:12px">Lane following is 33% better than constant velocity on left turns but 13% worse on lane changes: the gate says not proven safe.
+        The learned model cuts constant-velocity error by 34%; the 2021 LSTM baseline in the Argoverse 2 paper cuts it by 53% (different split). It is behind that baseline.</p>
     </div>
     <div>
       <span class="big">7 of 12</span>
-      <p>retrains of the same recipe, with only a new random seed, were blocked by the first version of the gate. Its interval covered
-        which scenarios were sampled but not retraining noise, which alone moves a slice by up to 9%.</p>
-      <span class="big">0 of 20</span>
-      <p>after the fix. The gate now compares groups of 3 seeds and adds seed-to-seed spread to its interval. Checked control against
-        itself over 5 splits, both directions, on two scenario sets. With errors added on purpose it still blocks a 10% slice regression.</p>
+      <p>pairs of identically trained models (only the random seed differs) were blocked by the first version of the gate. Retraining alone moves a slice by up to 9%.
+        With a Holm correction it's 3 of 12, so single-model comparisons still aren't trusted.</p>
+      <span class="big">0 of 10</span>
+      <p>when the gate compares groups of 3 seeds and counts seed-to-seed spread, on each of two scenario sets (5 splits of the same 6 models, both directions).
+        The price: with 3 seeds it only proves a loss of about 20% on a small slice. Smaller ones come out "not proven", never "passed".</p>
     </div>
   </div>
 </section>
@@ -221,13 +228,14 @@
     <ol class="steps">
       <li><div>The gate showed the model was worst on right turns: 13.28 m, against 8.76 m overall.</div></li>
       <li><div>Weighting the right turns it already had: right turns improved, everything else paid for it. <span class="verdict blocked">blocked</span></div></li>
-      <li><div>Mining 6,245 unused logs with the same right-turn rule the gate uses found 1,389. Compared against 1,389 random logs, to test mined data against simply more data. <span class="verdict passed">passed</span></div></li>
-      <li><div>Checked once on val, 3 seeds each: right turns 13.17 m to 12.05 m (&minus;8.5%), no slice worse. <span class="verdict passed">shipped</span></div></li>
+      <li><div>Mining 6,245 unused logs with the same right-turn rule the gate uses found 1,389. Compared against 1,389 random logs, to test mined data against simply more data. On val: right turns 13.17 m to 12.05 m (&minus;8.5%), overall no gain. <span class="verdict passed">passed the old gate</span></div></li>
+      <li><div>Re-judged with the stricter gate: not proven safe on left turns, lane changes, high speed and cyclists nearby. So by its own rule it doesn't ship, and the shipped model went back to the first one. <span class="verdict blocked">not proven</span></div></li>
     </ol>
     <div>
-      <p>Each round's plan was written down before its result, including the ones that failed. Model choices were made on 1,000
-        held-back training scenarios, so val was used once, for the final check.</p>
-      <p class="small">One gain didn't hold: braking looked 11.6% better while choosing and was 2.8% on val, inside the noise.</p>
+      <p>Each round's plan was written down before its result, including the ones that failed. Val was used in step 1 to find the weak
+        spot; after that, model choices were made on 1,000 held-back training scenarios and val was used once more, for the final check.</p>
+      <p class="small">A multi-path model (6 paths with probabilities, nearby agents, every lane branch) reaches 3.1 m best-of-6, but its single
+        best guess is 3% worse than the shipped model's, so it doesn't ship either.</p>
     </div>
   </div>
 </section>
@@ -271,9 +279,10 @@
 const SHORT = { ego_left_turn:"left turn", ego_right_turn:"right turn", ego_hard_brake:"hard brake", ped_crossing_ahead:"pedestrian crosses ahead",
   cut_in:"cut-in", ego_lane_change:"lane change", unprotected_left:"left across traffic", jaywalking:"jaywalking",
   queued_behind_stopped:"queued behind a stopped car", cyclist_near:"cyclist within 5 m", bus_near:"bus within 10 m", ped_in_crosswalk_ahead:"pedestrian in crosswalk ahead" };
-const SLICES = [ ["all",13.25,12.84,8.58], ["turning left",23.71,15.97,12.24], ["turning right",21.17,16.21,12.04],
-  ["changing lanes",12.12,13.68,9.07], ["braking",20.50,19.60,11.84], ["accelerating",17.48,16.14,11.04],
-  ["at intersection",14.31,13.97,9.41], ["stopped 2 s",12.54,12.43,8.32], ["pedestrian nearby",12.62,11.94,8.51] ];
+const SLICES = [ ["all",13.25,12.84,8.76], ["turning left",23.71,15.97,13.07], ["turning right",21.17,16.21,13.28],
+  ["changing lanes",12.12,13.68,8.66], ["braking",20.50,19.60,11.84], ["accelerating",17.48,16.14,10.95],
+  ["at intersection",14.31,13.97,9.56], ["stopped 2 s",12.54,12.43,8.15], ["high speed",10.34,11.63,9.52],
+  ["cyclist nearby",12.36,12.10,7.73], ["bus nearby",13.85,12.68,9.05] ];
 const PRED = { "constant velocity":"#9aa3ab", "lane following":"#d9b38c", "learned":"#6741d9" };
 const SIZE = { av:[4.6,1.95], vehicle:[4.5,1.9], bus:[11,2.6], cyclist:[1.8,0.7], motorcyclist:[2.2,0.8] };
 const FILL = { av:"#1f5fbf", vehicle:"#7a828a", bus:"#e8a317", cyclist:"#ae3ec9", motorcyclist:"#ae3ec9", pedestrian:"#2b8a3e" };
@@ -317,7 +326,7 @@ function pick(i, keepText) {
   [...$("chips").children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
   showProgram();
   const h = cur.held_out;
-  const acc = cur.measured ? "measured by distance, so no judgment call" : h[1] ? `${h[0]} of ${h[1]} held-out matches correct` : "no held-out matches labeled";
+  const acc = cur.measured ? "Measured by distance, so no judgment call" : h[1] ? `${h[0]} of ${h[1]} held-out matches correct` : "No held-out matches labeled yet";
   $("count").innerHTML = `<b>${cur.matches_total}</b> of 1,508 scenarios match. ${esc(acc)}.`;
   $("res").innerHTML = cur.results.map((r, j) => `<li><button data-j="${j}"><span class="sid">${esc(r.id.slice(0,8))}</span>
     <span class="when">${r.start_s.toFixed(1)}&ndash;${r.end_s.toFixed(1)} s</span><span class="tag ${r.status}">${r.status}</span></button></li>`).join("");

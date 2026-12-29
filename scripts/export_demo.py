@@ -119,7 +119,7 @@ def main(root: str, per_question: str = "8"):
     index, wanted = [], {}
     for qq in queries:
         hits = sorted(((sid, r[qq["id"]]) for sid, r in matches.items() if r[qq["id"]]["track_ids"]), key=lambda x: x[0])
-        def status(sid):
+        def status(sid, qq=qq):
             a = labels.get((qq["id"], sid))
             return {"yes": "correct", "no": "wrong"}.get(a, "unchecked")
         checked = [h for h in hits if status(h[0]) != "unchecked"]
@@ -139,7 +139,7 @@ def main(root: str, per_question: str = "8"):
         })
         for sid, _ in shown:
             wanted[sid] = True
-    model = load("models/mlp.pkl")
+    model = load("models/mlp.npz")
     out = DOCS / "s"
     out.mkdir(parents=True, exist_ok=True)
     total = 0

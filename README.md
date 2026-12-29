@@ -2,222 +2,286 @@
 
 [![tests](https://github.com/satya764/scenario-miner/actions/workflows/ci.yml/badge.svg)](https://github.com/satya764/scenario-miner/actions/workflows/ci.yml)
 
-**Demo: [satya764.github.io/scenario-miner](https://satya764.github.io/scenario-miner/)**
+**Finds risky driving moments in real self-driving logs, and blocks prediction models that get worse at them.**
 
-Ask a question about driving data in plain English ("the AV brakes hard", "a pedestrian walks
-in the road outside a crosswalk") and get back the matching moments from real Argoverse 2 logs.
-Then use the same questions to decide whether a new prediction model is safe to ship, slice by
-slice, and to mine more training data where it is weakest.
+Demo: [satya764.github.io/scenario-miner](https://satya764.github.io/scenario-miner/) (pick a question, replay the matches, compare forecasts)
 
-Everything here is measured. Where a number can't be measured with the data I have, this page
-says so instead of guessing.
+[![demo](docs/img/demo.png)](https://satya764.github.io/scenario-miner/)
+
+Three parts, all on Argoverse 2 Motion Forecasting data:
+
+1. **Search.** A question ("the AV brakes hard", "a pedestrian walks in the road outside a crosswalk")
+   becomes a small checked program; running it returns every scenario and time window that matches.
+2. **Release gate.** A new prediction model is compared with the current one on every kind of
+   scenario (turns, lane changes, braking, high speed, cyclists nearby...). It ships only if no
+   slice is shown or suspected to be worse.
+3. **Data engine.** Find the model's weakest slice, mine more of it from unused logs, retrain, gate.
+
+Every number below is measured, with its sample size, and the places where I couldn't measure
+something are said plainly. Things went wrong along the way, and those are written down too.
 
 | | |
 |---|---|
-| Data | Argoverse 2 Motion Forecasting: 1,508 val scenarios, 6,340 train, 6,245 more train as a mining pool |
-| Search accuracy, held out | precision 87% (95% CI 76-93%) on 61 matched clips the rules were never tuned on |
-| Labels | blind labels by Claude, 40 re-checked blind by me: 81% agreement, kappa 0.57 |
-| LLM question -> program | qwen3:8b on 24 held-out phrasings: precision 83%, recall 92%, 24/24 valid |
-| Prediction | learned model 8.58 m final error at 6 s vs 13.25 m constant velocity (-35%) |
-| Release gate | per-seed gate blocked 7 of 12 identical retrains; seed-group gate blocks 0 of 20 and still catches a 10% slice regression |
-| Data engine | mined right-turn logs beat the same amount of random logs by 8.5% on right turns, on val, nothing else worse |
-| Data finding | the scored 6 s endpoint sits a median 1.25 m short of where the reported speed puts the car |
+| Data | 1,508 val scenarios (6% of val), 6,340 train, 6,245 more train as a mining pool |
+| Search precision, held out | **87%** (40 of 46 matched clips, 95% CI 74-94%). Small sample; a larger one is in progress |
+| Labels | Claude labeled blind; I re-checked 40 blind: **75%** agreement (30/40), 81% on the 32 questions that weren't ambiguous |
+| LLM question to program | qwen3:8b, 24 held-out phrasings: recall 94%, precision 84%, 24/24 valid. Says "can't answer" to only 8 of 20 unanswerable questions |
+| Prediction | shipped model 8.76 m final error at 6 s, against constant velocity's 13.25 m (-34%). Behind the 2021 LSTM baseline (see below) |
+| Release gate | on 6 identically trained models: single-model comparisons blocked 3 of 12 pairs by chance; seed groups blocked 0 of 10 |
+| Data finding | the scored 6 s endpoint sits a median 1.25 m short of where the car's reported speed puts it |
 
-## How it works
+## 1. Search
 
-### 1. A small search language instead of free-form code
+A question becomes a JSON program built from 23 blocks: `objects`, `moving`, `braking`, `turning`,
+`changing_lanes`, `in_crosswalk`, `in_traffic_lane`, `in_front_of`, `near`, `oncoming`, `cut_in`,
+`then`, `for_at_least`... Every block works on selections (track id to the timesteps that hold).
 
-A question becomes a JSON program built from 21 blocks: `objects`, `moving`, `braking`,
-`turning`, `changing_lanes`, `in_crosswalk`, `in_front_of`, `oncoming`, `cut_in`, `both`,
-`for_at_least` and so on. Every block works on selections (track id -> which of the 110
-timesteps). Example, "unprotected left":
-
-```json
-{"block": "oncoming",
- "of": {"block": "both",
-        "a": {"block": "turning", "of": {"block": "objects", "category": "ego"}, "direction": "left"},
-        "b": {"block": "at_intersection", "of": {"block": "objects", "category": "ego"}}},
- "related": {"block": "objects", "category": "vehicle"}, "max_dist": 40}
+```bash
+scenario-miner search "the AV brakes hard after a car cuts in" --data data/val --clips out/clips
 ```
 
-Programs never run as code. `program.check` rejects unknown blocks, extra or missing
-arguments, numbers out of range, more than 8 levels or 40 nodes, and combinations that can't
-match anything (for example `both` over the AV and a pedestrian, which are never the same
-track). The error text is written for the model, which gets one repair attempt.
+prints the program, how many scenarios match, and the first matches with each separate event's
+time window; `--clips` renders them as GIFs. Programs never run as code. The checker rejects:
 
-12 reference questions with 2 rewordings each are in `evals/queries.json`.
+- unknown blocks, missing or extra arguments, out-of-range or non-numeric values, and programs
+  deeper than 8 or bigger than 40 nodes
+- some combinations that can never match: `both` over two kinds of object that are never the same
+  track, `moving` and `stationary` (or left and right turns) at the same moment, a speed range with
+  low above high, and a relation between the AV and itself
 
-### 2. Labels: what's true in each clip
+Errors are written for the model, which gets one retry with the reason. If the data can't answer
+a question (traffic lights, signs, colours, weather), the model is told to say so.
 
-Precision means nothing without an answer key, so every number above comes from labeled clips:
+Relations measure between object outlines, not centres (a bus right beside the car is 0.5 m away,
+not 6), and use direction of travel instead of the heading field, which jumps on slow agents.
 
-- **Dev set:** 240 clips (12 matched + 8 unmatched per question). The rules were fixed using these.
-- **Held-out set:** 136 new clips from scenarios not in the dev set, labeled after the rules were
-  frozen. Those are the numbers I report.
-- **Who labeled:** Claude, from plots of each clip, without seeing what the rules matched.
-  I then re-answered 40 random clips blind (`tools/label.py --audit`). Raw agreement was 30/40.
-  8 of the 40 were "is X close?" questions with no distance in them; we disagreed with each other
-  on those, so both now say a number (cyclist 5 m, bus 10 m) and are answered by measuring. On
-  the other 32: 26 agree (81%, kappa 0.57, which is moderate, not great). Each disagreement and
-  how it was settled is in `evals/adjudication.md`.
+## 2. Labels, and how often a match is right
 
-Per question, held out (`python -m scenario_miner.evaluate data/val --labels evals/labels_final_holdout.jsonl`):
+- **Dev set:** 240 clips (12 matched and 8 unmatched per question). Rules were fixed using these.
+- **Held-out set:** 136 clips labeled after the rules were frozen. 22 of them turned out to come
+  from scenarios also in the dev set (I sampled by question and scenario pair, not by scenario), so
+  those 22 are moved out. That leaves 114, and 46 matched clips on the 10 judged questions.
+- **Who labeled:** Claude, from plots of each clip, without seeing what the rules matched. I
+  re-answered 40 random ones blind in the label tool: 30 agree (75%, kappa 0.45). 8 were "is X
+  close?" questions with no distance in them; those now say a distance (cyclist 5 m, bus 10 m) and
+  are answered by measuring, which makes them a code test, not a judgment, so they are kept out of
+  every overall number. On the other 32: 26 agree (81%, kappa 0.57, moderate). Each disagreement
+  is settled in `evals/adjudication.md`. 41 of the 376 clips Claude labeled were "unsure" and are
+  not scored; if the 8 unsure held-out matches were all wrong, held-out precision would be 74%.
+- **Known weakness of this audit:** my answers came quickly (median 6 s per 11 s clip), and Claude
+  labeled from still plots while I watched moving clips. A slower audit of 100 clips, from the same
+  moving clips for both, is the next step.
+
+Held out (`scenario-miner evaluate data/val --labels evals/labels_final_holdout.jsonl`):
 
 | question | precision | matched clips |
 |---|---|---|
-| left turn / right turn / hard brake | 86% / 88% / 86% | 7 / 8 / 7 |
-| lane change, queued behind stopped car, pedestrian in crosswalk ahead | 100% each | 7 / 8 / 6 |
-| left turn with oncoming traffic | 83% | 6 |
-| pedestrian crosses ahead | 71% | 7 |
-| jaywalking | 60% | 5 |
+| left turn / right turn / hard brake | 83% / 88% / 80% | 6 / 8 / 5 |
+| lane change, queued behind a stopped car, pedestrian in crosswalk ahead | 100% each | 5 / 7 / 4 |
+| left turn across oncoming traffic | 80% | 5 |
+| jaywalking | 100% | 3 |
+| pedestrian crosses ahead | 33% | 3 |
+| cut-in | not tested on held-out data (no held-out match) | 0 |
 
-**Recall isn't claimed.** The labeled sample has about 12 matched clips per 8 unmatched, while
-the real data has about 20 unmatched for every match, so recall on the sample overstates real
-recall. What I can say: 0 of 38 random unmatched held-out clips had the event (95% CI: at most
-9% of unmatched clips do).
+With 3 to 8 matched clips per question, one clip moves a score by 12-33 points; read these as
+rough. Two rule fixes came after the first held-out pass: jaywalking now needs the pedestrian
+within 1.5 m of a car or bus lane's centre line, which leaves out parking lots (matches 330 to 238);
+pedestrian-crossing now needs the pedestrian to actually go from one side of the path to the other.
 
-### 3. Plain English -> program with a local LLM
+**Recall isn't claimed.** The sample has about 12 matched clips per 8 unmatched, while the data has
+about 20 unmatched per match, so recall on the sample overstates real recall. 1 of 34 random
+unmatched held-out clips had the event (95% CI: at most 15% of unmatched clips do).
 
-`python -m scenario_miner.search "AV slams on the brakes"` asks a local model through Ollama
-(Anthropic's API also works) to write a program, checks it, and retries once with the error.
+## 3. Plain English to a program, with a local LLM
 
-The first run on the 36 phrasings showed three repeated mistakes: guessed numbers for vague words
-(hard braking as 2 or 5 m/s^2), `both` over two different kinds of object, and swapped
-subject/object in relations. Before fixing anything I wrote 24 new phrasings
-(`evals/paraphrases_holdout.json`) and scored the old code on them, then fixed the block docs and
-added the subject check above.
+The first run showed three repeated mistakes: guessed numbers for vague words, `both` over two
+different kinds of object, and swapped subject and object. Before fixing anything I wrote 24 new
+phrasings (`evals/paraphrases_holdout.json`) and scored the old code on them.
 
-| run (temperature 0) | precision | recall* | valid |
+| run (qwen3:8b, temperature 0, all scored on today's labels) | precision | recall* | valid |
 |---|---|---|---|
-| qwen3:8b, 24 held-out phrasings, before fixes | 84% | 80% | 21/24 |
-| **qwen3:8b, 24 held-out phrasings, after fixes** | **83%** | **92%** | **24/24** |
-| qwen3:8b / mistral:7b / llama3.2:3b, 36 original phrasings, before | 86% / 73% / 80% | 74% / 78% / 74% | 32-33/36 |
-| reference programs | 92% dev, 87% held out | | 12/12 |
+| 24 held-out phrasings, before the fixes | 84% | 77% | 21/24 |
+| **24 held-out phrasings, after the fixes (prompt v2, shipped)** | 84% | **94%** | **24/24** |
+| 24 held-out phrasings, prompt v3 (rejected, below) | 83% | 70% | 22/24 |
+| 36 original phrasings: first run / v2 / v3 | 86% / 82% / 83% | 71% / 76% / 79% | 32 / 32 / 34 |
+| mistral:7b / llama3.2:3b, 36 original, first run | 76% / 79% | 78% / 73% | 31 / 33 |
 
-\* on the labeled sample. Every translation is saved in `evals/search_runs/` and can be
-re-scored without the model. Still wrong after the fixes: "the AV is behind a stopped car" is
-often written the wrong way round, and unprotected lefts often lose the oncoming-traffic part.
+\* on the labeled sample, which over-represents matches. Recorded runs and their prompt hashes are
+in `evals/search_runs/`; CI re-scores the shipped held-out run and fails if the prompt has changed
+since it was recorded. On held-out labels only, that run scores 82% precision, 91% recall.
 
-### 4. Prediction models and a release gate
+**Questions it wasn't tuned on.** 20 new questions, each with a reference program, scored by how
+far the LLM's matches over all 1,508 scenarios agree with the reference's: 44% of its matches agree,
+and it finds 97% of the reference's. It keeps the main condition and drops the rest ("stopped at an
+intersection" becomes "stopped"). On 20 questions the data can't answer (sirens, colours, signs,
+animals), it said "can't answer" to only 8.
 
-Three models predict the focal vehicle's next 6 s from its first 5 s:
+**A fix that didn't ship.** Prompt v3 adds rules for both problems. Before writing it I wrote a
+second set of 12 + 12 questions to test it on. v3 looked worse on the 24 held-out phrasings than an
+older run, but blocks had changed since that run, so I wrote down the rule (v3 ships only if it
+loses no more than 3 points there) and then re-ran v2 with today's blocks for a fair comparison. On the second set it refused 7 of 12 unanswerable questions (v2: 3) and
+agreement barely moved (67% vs 65%). On the 24 phrasings its recall fell from 94% to 70%, mostly by
+refusing questions it could answer ("the data has no pedestrians"). So v2 stays, and both problems
+are open. Details and the second set's caveat (I wrote both it and the fix) are in
+`evals/search_runs/README.md`. Also still wrong: "the AV is behind a stopped car" is sometimes
+written the wrong way round.
 
-- `constant_velocity`
-- `lane_following` (follows the straightest lane ahead at current speed)
-- `learned_mlp`: a 256x256 network in the agent's own frame. It takes 2 s of history, speed,
-  acceleration, yaw rate, 8 points along its lane and its object type, and predicts a correction
-  to constant velocity every 0.5 s. It's trained on every moving, fully observed agent in the
-  train scenarios (55,180 agents) and scored on val only.
+## 4. Prediction models and the release gate
 
-`python -m scenario_miner.gate` compares two models on every slice (left/right turns, lane
-changes, braking, accelerating, at intersection, stopped 2 s, pedestrian nearby). The slices are
-programs in the same search language. A slice fails if final-position error is more than 5%
-worse, or miss rate (final error over 2 m) more than 2 points worse, with a 95% interval that
-excludes no change. A better average does not excuse a worse slice.
+Four baselines and a learned model predict the focal vehicle's next 6 s from its first 5 s:
+`constant_velocity`, `constant_turn`, `lane_following` (straightest lane ahead) and `learned_mlp`
+(256x256 network in the agent's own frame: 2 s of history, speed, acceleration, yaw rate, 8 points
+along its lane, its type; predicts a correction to constant velocity every 0.5 s; trained on 43,606
+agents from the 6,340 train scenarios).
 
-Shipped model vs the baselines, 1,338 val scenarios with a vehicle focal track:
+![slices](docs/img/slices.png)
 
-| slice | constant velocity | lane following | learned_mlp |
+1,338 val scenarios with a vehicle to predict (170 skipped: the focal track isn't a vehicle):
+
+| | constant velocity | constant turn | lane following | **learned (shipped)** |
+|---|---|---|---|---|
+| final error at 6 s | 13.25 m | 14.11 m | 12.84 m | **8.76 m** |
+| average error over 6 s | 5.14 m | 5.30 m | 5.08 m | **3.29 m** |
+| miss rate, over 2 m / 5 m / 10 m | 91 / 72 / 54% | 93 / 76 / 58% | 89 / 71 / 51% | 88 / 61 / 33% |
+
+The 2 m miss rate is 88% or more for every model, so it can't separate them; 5 m and 10 m can.
+For scale: in the Argoverse 2 paper (Beta release, different split) the single-prediction LSTM
+cuts constant-velocity error by 53% (17.44 to 8.28 m). This model cuts it by 34%. It is behind
+that baseline, and far behind current models.
+
+**The gate** (`scenario-miner gate data/val --champion A --candidate B`) compares the two on 12
+slices and two measures (final error, average error) and gives one of three answers per slice:
+
+- **REGRESSION:** worse by more than 5% and significantly worse than no change, with a Holm
+  correction across all 24 tests, so it doesn't block a good model by chance
+- **NOT PROVEN:** it can't rule out a loss of more than 5% (one-sided 95% bound), or the slice has
+  fewer than 20 scenarios
+- **ok:** the bound rules out such a loss
+
+It passes only when every slice is ok. It also refuses to judge an empty folder or a model that
+outputs NaN, and its cache is rebuilt when the scenario list, slice rules, code or a model file change.
+
+**Retraining noise.** A model trained twice with different seeds isn't the same model. On 6
+identically trained models (`scripts/aa_test.py`), comparing single models blocked 3 of 12 pairs
+(the first version of the gate, without Holm, blocked 7 of 12). Comparing groups of 3 seeds,
+where retraining spread is part of the interval, blocked 0 of 10 (5 splits of the 6 models, both
+directions, on each of two scenario sets: the same 6 models reused, not 20 separate tests). The
+cost: with 3 seeds a side it only proves about a 20% loss on a ~100-scenario slice; smaller
+losses come out NOT PROVEN, never PASSED. The command warns when a side is a single model.
+
+Results with this gate: learned vs constant velocity and vs lane following, PASSED. Lane following
+vs constant velocity, NOT PROVEN (33% better on left turns, 13% worse on lane changes).
+
+## 5. The data engine
+
+Each round's plan was written in `evals/engine/PLAN.md` before its result. The repository started
+as one commit, so the order of those notes can't be checked from git history; from here on, plans
+are committed before results.
+
+1. **Weakest slice** of the learned model on val: right turns (13.28 m vs 8.76 m overall). Val was
+   used here, so val is not untouched by this experiment.
+2. **Weighting existing right-turn examples x3:** right turns better, other slices worse. Blocked.
+3. **Mining new data:** in the 6,245 unused pool scenarios, 1,389 have an agent that goes on to
+   turn right (found with the gate's own `turning_right` block, `scenario-miner engine mine`).
+   D = train + those 1,389; E = train + 1,389 random pool scenarios, to test mined data against
+   simply more data. Model choice used 1,000 held-back train scenarios.
+4. **Val, once, 3 seeds each:** right turns 13.17 to 12.05 m (-8.5%, 95% CI -1.95 to -0.29 m).
+   Overall 8.57 vs 8.59 m, no gain. With the gate as it was then, that passed and D shipped.
+5. **Re-judged with the stricter gate** (three answers, more slices): D vs E is NOT PROVEN SAFE on
+   left turns, lane changes, high speed and cyclist nearby. By the gate's own rule D shouldn't
+   ship, so the shipped model went back to `models/mlp_v1.npz`. Mined data helps right turns; with
+   3 seeds on this much data it isn't proven to cost nothing elsewhere. The round-3 plan also said
+   "ship only if all 3 seeds pass", which they didn't; the gate was changed to seed groups after
+   that, and PLAN.md explains why.
+
+**A multi-path model** (`scenario_miner/multipath.py`, PyTorch): 6 paths with probabilities, 5 s
+of history, every lane branch (bike lanes for cyclists), the 5 nearest agents, a winner-takes-all
+loss, early stopping split by scenario; trained on train + pool (12,585 scenarios). Three rounds
+on the held-back train scenarios, against the shipped recipe (3 seeds each):
+
+| round | single best guess vs 7.92 m | gate | best of 6 (minFDE6, miss rate) |
 |---|---|---|---|
-| all | 13.25 m | 12.84 m | **8.58 m** |
-| turning left | 23.71 | 15.97 | 12.24 |
-| turning right | 21.17 | 16.21 | 12.04 |
-| changing lanes | 12.12 | 13.68 | 9.07 |
-| braking | 20.50 | 19.60 | 11.84 |
+| 4: most likely of the 6 | 9.14 m (+15%) | BLOCKED | 3.15 m, 56% |
+| 5: + a single-guess head, 10x probability loss | 8.26 m (+4%) | NOT PROVEN | |
+| 6: round 5 without the nearby-agent inputs | 8.15 m (+3%) | NOT PROVEN | 3.07-3.19 m, 52-56% |
 
-The gate also blocks `lane_following` against constant velocity: it is 33% better on left turns
-and 13% worse on lane changes.
-
-For scale, the Argoverse 2 paper's single-prediction (K=1) baselines on its Beta release are
-constant velocity 17.44 m minFDE, LSTM 8.28 m and WIMP (map + social context) 7.71 m. The split
-differs from mine, so this is a rough level check, not a leaderboard comparison: this model is
-about at the LSTM baseline, and well behind current models.
-
-**The gate was flaky, and an A/A test showed it.** Retraining the same recipe with a different
-random seed and gating it against itself got blocked in 7 of 12 pairs. The 95% interval covered
-which scenarios were sampled but not retraining noise, which moves a single slice by up to 9%.
-The gate now compares *groups* of seeds: each scenario's error is averaged over seeds, and the
-interval adds scenario noise and seed-to-seed spread, with a t value for the small number of
-seeds. Checked against itself on 5 splits of 6 seeds, both directions, on two scenario sets:
-0 of 20 blocked. With errors added on purpose it still blocks a 10% regression on a 79-scenario
-slice and a 5% regression overall; it misses 5% on a small slice. That's the limit with 3 seeds
-a side.
-
-### 5. One turn of the data engine
-
-`scenario_miner/engine.py`: find the weakest slice, mine more of it, retrain, gate. Every round's
-plan was written down before its result, in `evals/engine/PLAN.md`, including the two that failed.
-
-1. Weakest slice for the first model: right turns, 13.28 m vs 8.76 m overall.
-2. **Weighting existing right-turn examples x3:** right turns got better on every seed; the
-   gate blocked 2 of 3 seeds for lane changes. Re-done with model choice on 1,000 held-back train
-   scenarios (to keep val untouched): blocked on every seed. Weighting just moves error around.
-3. **Mining new data:** in 6,245 unused train scenarios, 1,389 have an agent that goes on to turn
-   right (found with the gate's own `turning_right` block). D adds those; E adds 1,389 random pool
-   scenarios, so "mined data" is tested against "more data". D beat E on the held-back train
-   scenarios.
-4. **Val, run once, 3 seeds each:** right turns 13.17 m -> 12.05 m (-8.5%, 95% CI -1.96 to
-   -0.29 m), no slice worse, gate passed. Braking looked 11.6% better during model choice but only
-   -2.8% on val, inside the noise. The right-turn gain is the one that held.
+Ablations (round-4 recipe, one seed, best of 6 / single guess): without lanes 3.92 / 10.07 m,
+without nearby agents 2.89 / 8.93 m, without type 3.07 / 8.93 m, without history beyond 2 s
+3.10 / 9.41 m. Lanes matter most; the nearby-agent inputs as built hurt. The multi-path model
+covers what might happen well, but its single guess isn't better than the shipped model's, which
+is what the gate compares, so it doesn't ship.
 
 ## Data quality findings
 
-Measured on these files with `scenario_miner/data.py`. The checks are short enough to re-run.
+`python scripts/data_quality.py data/val` re-runs all of these from the parquet files.
 
-- **Positions bunch up at both ends of every track.** For cars at steady speed, the distance moved
-  in the first and last frame is about half what the reported speed implies. Over the last 0.5 s
-  of a track, speed computed from positions falls to 52% of the reported speed by the final frame
-  (median, 1,614 moving tracks in 400 scenarios). It looks like a smoothing filter's edge effect.
-- **The 6 s endpoint is in that zone.** Forecasting error is scored at the scenario's last
-  frame. For 1,025 moving focal vehicles, that point is a median 1.25 m short of where the
-  reported speed puts the car after the last 0.5 s. Set that against the 2 m miss threshold.
-- **Reported speed is 0 at the first frame for 25% of moving tracks**, and for 9% at the last
-  frame of tracks that end mid-scenario. Read naively, that is hard braking that never happened.
-  The loader drops velocity there and in the last 0.5 s, and keeps the positions.
-- **Heading jumps** on slow or stopped agents. Turns are measured from the direction of travel
-  (displacement over plus or minus 0.5 s), not the heading field.
+- **Positions bunch up at both ends of every track.** For cars at steady speed, the first and last
+  frame cover about half the distance the reported speed implies (0.51 and 0.53). Over the last
+  0.5 s, speed from positions falls to 52% of the reported speed by the final frame (median, 1,614
+  moving tracks in 400 scenarios).
+- **The 6 s endpoint is in that zone.** For 1,025 moving focal vehicles, the scored last frame is a
+  median 1.25 m short of where the reported speed puts the car (IQR 0.82-1.70 m). The miss
+  threshold is 2 m.
+- **Reported speed is 0 at the first frame for 25% of moving tracks**, and at the last frame of 9%
+  of tracks that end mid-scenario. The loader drops velocity there and in the last 0.5 s.
 
 ## Known limits
 
-- One prediction per agent (K=1). The benchmark also scores K=6.
-- The model sees no other agents, only its own past and its lane.
-- 1,508 val scenarios is about 6% of val, so numbers can't sit directly next to published tables.
-- Recall of the search isn't measured (see above).
-- One person audited 40 clips. Jaywalking (60%) and pedestrian crossing (71%) are the weak
-  questions; parking lots count as drivable area in the map.
-- "Unprotected left" can't really be known: this dataset has no traffic-light state. The question
-  finds left turns at intersections with oncoming traffic present.
+- Search recall isn't measured, and held-out precision rests on 46 clips.
+- One person audited 40 labels, quickly. A second labeler and a slower 100-clip audit are next.
+- "Unprotected left" can't be known: there's no traffic-light state, so it means a left turn with
+  oncoming traffic present.
+- "Ahead" is a straight box in the subject's direction of travel, so it can miss on tight curves.
+- The shipped model makes one prediction and sees no other agents; the multi-path model that does
+  hasn't beaten it on the single guess.
+- No published model was run on these same scenarios, so comparisons with the paper are rough.
+- Claude labeled from still frames; the person's audit used moving clips. The audit also left out
+  clips Claude marked unsure, which are the hardest ones.
+- Labels are yes/no per clip. Whether a match's start and end times are right isn't checked.
+- The cut-in rule finds 10 matches in 1,508 scenarios, and what it misses hasn't been reviewed.
 - The LLM part was only tested with local 7-8B models.
+- 1,508 val scenarios is 6% of val.
 
 ## Prior work
 
-The closest work is [RefAV](https://arxiv.org/abs/2505.20981) (Davidson, Ramanan, Peri, CVPR
-2026). It has an LLM write composable functions over tracks to find scenarios in the Argoverse 2
-*Sensor* dataset, and is the baseline for the 2026 Argoverse 2 Scenario Mining Challenge. The
-block-composition idea here comes from there. What this project adds is a checked program
-language on the *Motion Forecasting* data, audited labels with held-out numbers, and using the
-same queries as release-gate slices and to mine training data.
+[RefAV](https://arxiv.org/abs/2505.20981) (Davidson, Ramanan, Peri, CVPR 2026) has an LLM compose
+functions over tracks to find scenarios in the Argoverse 2 *Sensor* dataset, and is the baseline
+for the 2026 Argoverse 2 Scenario Mining Challenge. The block idea here comes from there. This
+project adds a checked program language on the *Motion Forecasting* data, audited labels with
+held-out numbers, and the same questions used as release-gate slices and to mine training data.
+
+## What I did and what AI did
+
+I chose the problem and the target (self-driving data teams), decided what "done" meant at each
+step, ran everything on my machine (downloads, training, the LLM runs), labeled and audited clips,
+and made the calls on what to keep, cut or re-measure. Claude (Anthropic's AI) wrote most of the
+code and tests, labeled clips blind as described above, ran the analyses, and drafted this README.
+I can walk through any file.
 
 ## Run it
 
 ```bash
 uv sync --all-extras
-bash scripts/fetch_data.sh                        # 1,508 val scenarios, 366 MB (needs s5cmd)
+bash scripts/fetch_data.sh                         # 1,508 val scenarios, 366 MB (needs s5cmd)
 uv run pytest -q
-uv run python -m scenario_miner.index data/val evals/queries.json out/matches.json
-uv run python -m scenario_miner.evaluate data/val
-uv run python -m scenario_miner.search "a bus within 10 m of the AV"          # needs Ollama
-uv run python -m scenario_miner.gate data/val --champion lane_following --candidate learned_mlp
+uv run scenario-miner index data/val evals/queries.json out/matches.json
+uv run scenario-miner evaluate data/val --labels evals/labels_final_holdout.jsonl
+uv run scenario-miner search "a bus within 10 m of the AV" --data data/val   # needs Ollama
+uv run scenario-miner gate data/val --champion lane_following --candidate learned_mlp
 
-# the data engine (another 3.2 GB)
+# the data engine: rebuild the mined model (another 3.2 GB of data)
 bash scripts/fetch_train.sh && bash scripts/fetch_pool.sh
-uv run python -m scenario_miner.engine build data/train out/train_set.npz
-uv run python -m scenario_miner.engine train out/train_set.npz models/new.pkl --seed 0
-uv run python -m scenario_miner.gate data/val --champion learned:models/mlp_v1.pkl --candidate learned:models/new.pkl
+uv run scenario-miner engine build data/train out/train_set.npz
+uv run scenario-miner engine build data/pool out/pool_set.npz
+uv run scenario-miner engine mine out/pool_set.npz turning_right ids.txt --random-like random_ids.txt
+uv run scenario-miner engine merge out/train_set.npz out/pool_set.npz ids.txt out/D.npz
+uv run scenario-miner engine train out/D.npz models/mined_s0.npz --seed 0      # repeat for seeds 1, 2
+uv run scenario-miner gate data/val --champion learned:models/mlp_v1.npz --candidate learned:models/mined_s0.npz,...
 ```
 
-CI runs the unit tests and then, on the real val slice, the reference-program evaluation, the
-recorded LLM translations and the release gate for `models/mlp.pkl`.
+CI runs ruff, mypy and the unit tests, then on the real val slice: held-out search precision,
+the recorded LLM runs (failing if the prompt changed since they were recorded), and the release
+gate for the shipped model against the baselines.
 
 ## License and data
 
