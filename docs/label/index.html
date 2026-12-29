@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Label 50 driving clips | scenario-miner</title>
+<style>
+  :root { --ink: #1d232b; --muted: #5d6673; --line: #d5dae0; --yes: #2b7a3e; --no: #b3261e; --unsure: #7a5c00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #f6f7f9; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px; }
+  .grid { display: grid; grid-template-columns: 540px 1fr; gap: 28px; }
+  .clip { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+  .clip video { display: block; width: 520px; height: 520px; background: #fff; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  h2 { font-size: 15px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  .question { font-size: 24px; line-height: 1.25; margin: 0 0 18px; }
+  .answers { display: flex; gap: 10px; margin-bottom: 14px; }
+  button { font: inherit; padding: 10px 18px; border-radius: 5px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #4c8bf5; outline-offset: 2px; }
+  button.yes { border-color: var(--yes); color: var(--yes); } button.no { border-color: var(--no); color: var(--no); }
+  button.unsure { border-color: var(--unsure); color: var(--unsure); }
+  button.current { color: #fff; }
+  button.yes.current { background: var(--yes); } button.no.current { background: var(--no); } button.unsure.current { background: var(--unsure); }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .nav { display: flex; gap: 10px; align-items: center; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; margin: 18px 0 6px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--ink); width: 0; }
+  .legend { margin-top: 22px; font-size: 14px; color: var(--muted); }
+  .legend span { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 6px 0 12px; }
+  .legend span:first-child { margin-left: 0; }
+  .status { min-height: 20px; font-size: 14px; color: var(--muted); }
+  kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: #fff; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 20px 24px; max-width: 640px; }
+  .card p { margin: 0 0 12px; }
+  label { display: block; margin: 10px 0 4px; font-weight: 600; }
+  input[type=text] { font: inherit; padding: 8px 10px; width: 100%; border: 1px solid var(--line); border-radius: 5px; }
+  textarea { width: 100%; height: 120px; font: 12px ui-monospace, Menlo, monospace; }
+  [hidden] { display: none !important; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .clip video { width: 100%; height: auto; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="intro" class="card">
+    <h1>Label 50 driving clips</h1>
+    <p>Each clip is 11 seconds of real driving data from Argoverse 2, seen from above. Each comes with one question. Answer yes if it happens at any point in the clip, no if it doesn't, and not sure if you can't tell.</p>
+    <p>This takes about 15 minutes. Your answers stay in this browser until you send them; you can close the tab and come back.</p>
+    <label for="who">Your name or initials</label>
+    <input id="who" type="text" autocomplete="name">
+    <label for="bg">Your background, in a few words (optional)</label>
+    <input id="bg" type="text" placeholder="e.g. robotics engineer, drives a lot, none">
+    <p style="margin-top:16px"><button class="primary" id="start">Start</button></p>
+  </section>
+
+  <section id="work" class="grid" hidden>
+    <div class="clip"><video id="clip" muted loop autoplay playsinline aria-label="Bird's-eye view of the driving clip"></video></div>
+    <div>
+      <h2 id="where"></h2>
+      <p class="question" id="question"></p>
+      <div class="answers">
+        <button class="yes" data-a="yes">Yes <kbd>Y</kbd></button>
+        <button class="no" data-a="no">No <kbd>N</kbd></button>
+        <button class="unsure" data-a="unsure">Not sure <kbd>U</kbd></button>
+      </div>
+      <div class="nav"><button id="back">Back <kbd>←</kbd></button></div>
+      <div class="bar"><div id="bar"></div></div>
+      <div class="status" id="status" aria-live="polite"></div>
+      <p class="legend">
+        <span style="background:#1f5fbf"></span>the self-driving car (AV), dotted line = its whole route
+        <span style="background:#7a7f87"></span>other vehicles
+        <span style="background:#2b8a3e"></span>pedestrians
+        <span style="background:#ae3ec9"></span>cyclists
+        <span style="background:#ffe8cc"></span>crosswalks
+      </p>
+      <p class="legend">The white stripe is the front of each vehicle. Answers open once the clip has played through once.</p>
+    </div>
+  </section>
+
+  <section id="done" class="card" hidden>
+    <h1>Done. Thank you.</h1>
+    <p>Send the answers back: download the file and email it, or copy the text below into a message.</p>
+    <p><button class="primary" id="download">Download answers</button> <button id="copy">Copy answers</button> <button id="review">Go back over my answers</button></p>
+    <textarea id="dump" readonly aria-label="Your answers as text"></textarea>
+  </section>
+</main>
+<script>
+const MIN_WATCH = 11, STORE = "sm-label-50";
+let items = [], st = { who: "", bg: "", labels: {} }, i = 0, shownAt = 0, timer = null;
+const $ = (id) => document.getElementById(id);
+const key = (it) => it.query_id + "|" + it.scenario_id;
+function save() { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) { /* private mode: keep going in memory */ } }
+function load() { try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.labels) st = s; } catch (e) {} }
+function next(from) { for (let k = 0; k < items.length; k++) { const j = (from + k) % items.length; if (!(key(items[j]) in st.labels)) return j; } return -1; }
+
+function show() {
+  const done = items.filter((it) => key(it) in st.labels).length;
+  $("bar").style.width = (100 * done / items.length) + "%";
+  if (i < 0) return finish();
+  $("work").hidden = false; $("done").hidden = true;
+  const it = items[i];
+  $("where").textContent = "Clip " + (i + 1) + " of " + items.length + ", " + done + " answered";
+  $("question").textContent = it.question + "?";
+  $("clip").src = "clips/" + it.scenario_id + ".mp4";
+  shownAt = performance.now();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const left = Math.ceil(MIN_WATCH - (performance.now() - shownAt) / 1000);
+    $("status").textContent = left > 0 ? "Answers open in " + left + " s." : "Answer now.";
+    if (left <= 0) clearInterval(timer);
+  }, 250);
+  const cur = st.labels[key(it)];
+  document.querySelectorAll(".answers button").forEach((b) => b.classList.toggle("current", !!cur && cur.answer === b.dataset.a));
+}
+
+function answer(a) {
+  if (i < 0 || $("work").hidden) return;
+  const watched = (performance.now() - shownAt) / 1000;
+  if (watched < MIN_WATCH) { $("status").textContent = "Watch the whole clip first (" + Math.ceil(MIN_WATCH - watched) + " s left)."; return; }
+  const it = items[i];
+  st.labels[key(it)] = { query_id: it.query_id, scenario_id: it.scenario_id, answer: a,
+                         seconds_on_clip: Math.round(watched * 10) / 10, at: new Date().toISOString() };
+  save();
+  i = next(i + 1);
+  show();
+}
+
+function rows() {
+  return items.filter((it) => key(it) in st.labels)
+    .map((it) => Object.assign({ labeler: st.who, background: st.bg }, st.labels[key(it)]));
+}
+function finish() {
+  clearInterval(timer);
+  $("work").hidden = true; $("done").hidden = false;
+  $("dump").value = rows().map((r) => JSON.stringify(r)).join("\n");
+}
+
+$("start").onclick = () => {
+  st.who = $("who").value.trim(); st.bg = $("bg").value.trim();
+  if (!st.who) { $("who").focus(); return; }
+  save(); $("intro").hidden = true; i = next(0); show();
+};
+document.querySelectorAll(".answers button").forEach((b) => b.onclick = () => answer(b.dataset.a));
+$("back").onclick = () => { i = (i <= 0 ? items.length : i) - 1; show(); };
+$("review").onclick = () => { i = 0; show(); };
+$("download").onclick = () => {
+  const blob = new Blob([$("dump").value + "\n"], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "labels_" + (st.who || "labeler").replace(/[^a-z0-9]+/gi, "_") + ".jsonl"; a.click();
+};
+$("copy").onclick = () => { $("dump").select(); navigator.clipboard && navigator.clipboard.writeText($("dump").value); $("copy").textContent = "Copied"; };
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k === "y") answer("yes"); else if (k === "n") answer("no"); else if (k === "u") answer("unsure");
+  else if (e.key === "ArrowLeft") $("back").click();
+});
+
+load();
+fetch("items.json").then((r) => r.json()).then((x) => {
+  items = x;
+  if (st.who) { $("intro").hidden = true; i = next(0); show(); }
+  else { $("who").value = ""; }
+});
+</script>
+</body>
+</html>

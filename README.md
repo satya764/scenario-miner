@@ -27,9 +27,9 @@ something are said plainly. Things went wrong along the way, and those are writt
 | Data | 1,508 val scenarios (6% of val), 6,340 train, 6,245 more train as a mining pool |
 | Search precision, unseen scenarios | **94%** (132 of 140 matched clips, 95% CI 89-97%), labeled by me from moving clips. Recall: misses found for lane change, cut-in and jaywalking |
 | Labels | 250 clips labeled by me and, separately, by Claude: **84%** agreement where both answered (kappa 0.69) |
-| LLM question to program | qwen3:8b, 24 held-out phrasings: recall 94%, precision 84%, 24/24 valid. Says "can't answer" to only 8 of 20 unanswerable questions |
+| LLM question to program | qwen3:8b, 24 held-out phrasings: recall 94%, precision 84%, 24/24 valid. Unanswerable questions: refuses 20 of 20 tuned on and 11 of 12 held out (a fixed check, then the LLM) |
 | Prediction | shipped model 8.76 m final error at 6 s, against constant velocity's 13.25 m (-34%). Behind the 2021 LSTM baseline (see below) |
-| Release gate | on 6 identically trained models: single-model comparisons blocked 3 of 12 pairs by chance; seed groups blocked 0 of 10 |
+| Release gate | on 6 identically trained models: single-model comparisons blocked 3 of 12 pairs by chance; seed groups blocked 0 of 10. Shipped recipe (3 seeds) vs both baselines: every slice passes except high speed, not proven |
 | Data finding | the scored 6 s endpoint sits a median 1.25 m short of where the car's reported speed puts it |
 
 ## 1. Search
@@ -51,8 +51,10 @@ time window; `--clips` renders them as GIFs. Programs never run as code. The che
   track, `moving` and `stationary` (or left and right turns) at the same moment, a speed range with
   low above high, and a relation between the AV and itself
 
-Errors are written for the model, which gets one retry with the reason. If the data can't answer
-a question (traffic lights, signs, colours, weather), the model is told to say so.
+Errors are written for the model, which gets one retry with the reason. Before the model sees a
+question, `guard.py` checks it for things the data doesn't have (traffic lights, signs, colours,
+sounds, weather, time of day, vehicle roles, animals, gestures) and answers "can't answer" itself.
+For anything it misses, the model is told to say so.
 
 Relations measure between object outlines, not centres (a bus right beside the car is 0.5 m away,
 not 6), and use direction of travel instead of the heading field, which jumps on slow agents.
@@ -102,6 +104,10 @@ has played once; median 13.8 s per clip). Claude labeled the same 250 blind from
 was unsure on 72, mostly cut-ins, jaywalking and lane changes, which stills don't show well. My
 labels are final; Claude's are a second opinion. On the 163 clips we both answered yes or no, we
 agree on 137 (84%, kappa 0.69), and 25 of the 26 disagreements are Claude "no", me "yes".
+Claude then labeled the same 250 again from the clips I watched (4 frames of each GIF, 0 to 10.8 s,
+`labels_claude_clips.jsonl`), so both of us saw the same evidence: 119 of 138 agree (86%, kappa
+0.73), but it was unsure on 103, mostly braking, cut-ins and lane changes, which a few frames
+can't show. My labels stay final.
 
 **Precision: 132 of 140 matched clips are right, 94% (95% CI 89-97%).** 10 matched clips I marked
 unsure are left out; if all were wrong it would be 88%.
@@ -148,6 +154,14 @@ far the LLM's matches over all 1,508 scenarios agree with the reference's: 44% o
 and it finds 97% of the reference's. It keeps the main condition and drops the rest ("stopped at an
 intersection" becomes "stopped"). On 20 questions the data can't answer (sirens, colours, signs,
 animals), it said "can't answer" to only 8.
+
+**The refusal fix that did ship.** The LLM kept writing programs for questions about things the
+data simply doesn't have, so `scenario_miner/guard.py` catches those with fixed patterns before the
+LLM is asked. I wrote the patterns from what Argoverse 2 lacks and from the first unanswerable set,
+then ran them once on the second set: 10 of 12 caught by the check, 11 of 12 with the LLM behind it
+(v2 alone: 3). It refuses none of the 92 answerable questions in `evals/` (36 original phrasings, 24
+held-out, 32 new), so search scores don't change. Missed: "a truck towing a trailer passes the AV",
+left as a miss instead of tuned in. Same caveat as below: I wrote both sets and the check.
 
 **A fix that didn't ship.** Prompt v3 adds rules for both problems. Before writing it I wrote a
 second set of 12 + 12 questions to test it on. v3 looked worse on the 24 held-out phrasings than an
@@ -205,7 +219,11 @@ directions, on each of two scenario sets: the same 6 models reused, not 20 separ
 cost: with 3 seeds a side it only proves about a 20% loss on a ~100-scenario slice; smaller
 losses come out NOT PROVEN, never PASSED. The command warns when a side is a single model.
 
-Results with this gate: learned vs constant velocity and vs lane following, PASSED. Lane following
+Results with this gate, the shipped recipe as 3 seeds (`models/seeds/`): against constant velocity
+and against lane following, every slice passes except high speed (107 scenarios), which comes out
+NOT PROVEN SAFE. It's 12% and 21% better there on average, but the three seeds disagree too much to
+rule out a loss. One model at a time, as first run, both said PASSED. It stays the shipped model
+because nothing has passed the gate against it, and high speed is listed under Known limits. Lane following
 vs constant velocity, NOT PROVEN (33% better on left turns, 13% worse on lane changes).
 
 ## 5. The data engine
@@ -269,17 +287,25 @@ is what the gate compares, so it doesn't ship.
 ## Known limits
 
 - Search recall is only roughly known: lane change, cut-in and jaywalking miss events, and 7-10 random
-  clips per question can't say how many. One person labeled set 2.
-- One person audited 40 labels, quickly. A second labeler and a slower 100-clip audit are next.
+  clips per question can't say how many. One person labeled set 2. Set 3
+  (`evals/pool_set_3/PLAN.md`) is picked and waiting for labels: 30 matches per question, recall on
+  200 random clips, start and end times, and 50 likely cut-ins the rule rejected.
+  `python tools/label.py --set3`, then `python scripts/score_pool_set_3.py`.
+- Set 1's audit was 40 labels, done quickly. Set 2 replaced it: 250 clips, each watched in full
+  (median 13.8 s). It's still one person. A second person can label 50 of those clips in a browser,
+  with nothing to install: https://satya764.github.io/scenario-miner/label/ (answers come back as
+  a file; `python scripts/score_second_labeler.py <file>` compares them with mine).
 - "Unprotected left" can't be known: there's no traffic-light state, so it means a left turn with
   oncoming traffic present.
 - The shipped model makes one prediction and sees no other agents; the multi-path model that does
   hasn't beaten it on the single guess.
 - No published model was run on these same scenarios, so comparisons with the paper are rough.
-- Claude labeled from still frames; the person's audit used moving clips. The audit also left out
-  clips Claude marked unsure, which are the hardest ones.
+- Claude can't watch video: its labels come from still frames, mine from moving clips. Relabeling
+  from frames of the same clips raised agreement to 86% but left 103 unsure. My labels are final
+  and include every clip Claude was unsure on; set 1's audit left those out.
 - Labels are yes/no per clip. Whether a match's start and end times are right isn't checked.
-- The cut-in rule finds 10 matches in 1,508 scenarios, and what it misses hasn't been reviewed.
+- Cut-in finds 10 matches in 1,508 val scenarios and 41 in 6,245 pool scenarios. In set 2, 2 of 7
+  random unmatched pool clips had a cut-in, so it likely misses most of them.
 - Lane-change recall: on val, 103 scenarios have the AV move 3 m or more sideways on a straight; the
   rule matches 25. Of the other 78, 73% never leave their lane's centre line by more than 1.2 m
   (gentle bends, not lane changes); every rule match does (median 1.62 m). About 21 drift that far
@@ -291,6 +317,8 @@ is what the gate compares, so it doesn't ship.
   removed 2 queued-behind matches and added none, and one of the two was a labeled true match. It
   wasn't kept.
 - The LLM part was only tested with local 7-8B models.
+- Against both baselines, the shipped recipe isn't proven safe on high-speed scenes (107 in val):
+  better on average, but its 3 seeds spread too widely there.
 - 1,508 val scenarios is 6% of val.
 
 ## Prior work
@@ -318,7 +346,8 @@ uv run pytest -q
 uv run scenario-miner index data/val evals/queries.json out/matches.json
 uv run scenario-miner evaluate data/val --labels evals/labels_final_holdout.jsonl
 uv run scenario-miner search "a bus within 10 m of the AV" --data data/val   # needs Ollama
-uv run scenario-miner gate data/val --champion lane_following --candidate learned_mlp
+uv run scenario-miner gate data/val --champion lane_following \
+  --candidate learned:models/seeds/mlp_v1_s0.npz,learned:models/seeds/mlp_v1_s1.npz,learned:models/seeds/mlp_v1_s2.npz
 
 # the data engine: rebuild the mined model (another 3.2 GB of data)
 bash scripts/fetch_train.sh && bash scripts/fetch_pool.sh
@@ -332,7 +361,8 @@ uv run scenario-miner gate data/val --champion learned:models/mlp_v1.npz --candi
 
 CI runs ruff, mypy and the unit tests, then on the real val slice: held-out search precision,
 the recorded LLM runs (failing if the prompt changed since they were recorded), and the release
-gate for the shipped model against the baselines.
+gate for the shipped recipe (3 seeds) against the baselines: CI fails if a slice is BLOCKED or if any slice
+other than high speed comes out not proven.
 
 ## License and data
 

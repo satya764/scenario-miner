@@ -286,7 +286,7 @@
         <div>
           <h3>Plain English to a checked program, with a local 8B model</h3>
           <p>qwen3:8b on 24 phrasings written before any fix: recall went from 77% to 94% and precision stayed at 84%. A checker rejects anything malformed, out of range or impossible, and the model gets one retry with the reason.</p>
-          <p class="weak">On brand-new questions it drops extra conditions, and it says "can't answer" to only 8 of 20 questions the data can't answer. A prompt that fixed part of that cost 24 points of recall, so it didn't ship.</p>
+          <p class="weak">On brand-new questions it drops extra conditions, and a prompt that refused more unanswerable questions cost 24 points of recall, so it didn't ship. A fixed check before the model now refuses 11 of 12 held-out questions the data can't answer (traffic lights, colours, weather), and none of the 92 it can.</p>
         </div>
       </div>
       <div class="claim">
@@ -330,7 +330,7 @@
     <h2>The gate stopped my own models six times.</h2>
     <p class="lead">Each round's plan and decision rule were written down before its result. "Not proven" stops a model just like "blocked": it ships only on "passed". One model shipped.</p>
     <ol class="rounds">
-      <li><span class="n">Start</span><div><h3>Learned model against both baselines</h3><p>Better on every slice, overall 8.76 m against 13.25 m.</p></div><span class="plate ship">Shipped</span></li>
+      <li><span class="n">Start</span><div><h3>Learned model against both baselines</h3><p>Better on every slice, overall 8.76 m against 13.25 m. Re-checked later as 3 seeds: high-speed scenes come out not proven, every other slice passes.</p></div><span class="plate ship">Shipped</span></li>
       <li><span class="n">Round 2</span><div><h3>Weight the right turns it already had</h3><p>Right turns improved; other slices paid for it.</p></div><span class="plate block">Blocked</span></li>
       <li><span class="n">Round 3</span><div><h3>Mine 1,389 right turns from 6,245 unused logs</h3><p>Against 1,389 random logs: right turns 8.5% better, overall no gain. Passed the first gate, then the stricter one couldn't rule out losses on left turns, lane changes, high speed and cyclists.</p></div><span class="plate np">Not proven</span></li>
       <li><span class="n">Rounds 4&ndash;6</span><div><h3>Six paths with probabilities, nearby agents, every lane branch</h3><p>3.1 m best of six, but its single best guess is 3% worse than the shipped model's.</p></div><span class="plate np">Not proven</span></li>

@@ -66,3 +66,7 @@ after that is scored on val again, and this set stops counting as held out.
   is reported next to each number. For the two questions with numbers in them (hard braking,
   queued 2 s), the misses he marked are also checked against the measured peak braking and stop
   length, and both counts are shown; the measurement never overrides his label.
+
+- 2026-12-29: Claude relabeled all 250 from 4 frames of the same GIFs the person watched (fix #25):
+  agreement 119/138 = 86%, kappa 0.73 (from stills: 137/163 = 84%, 0.69); unsure 103 (stills: 72).
+  Scoring is unchanged: the person's labels are final.
