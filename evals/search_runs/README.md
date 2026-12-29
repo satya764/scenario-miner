@@ -89,3 +89,16 @@ Re-scoring the recorded v2 runs with it (`llm_eval unsupported --runs ...` appli
 
 The prompt is unchanged, so every recorded run's prompt hash still matches. `tests/test_guard.py`
 fails if the check ever refuses one of the 92 answerable questions.
+
+## A large model on the same 24 held-out phrasings (2026-12-29)
+
+`claude-sonnet-5-5-holdout-v2.json`, prompt v2 and guard.py, `scripts/run_large_model.sh`. The
+API doesn't take a temperature for this model, so this run isn't forced to 0 like the Ollama ones.
+
+| model | precision | recall | valid |
+|---|---|---|---|
+| qwen3:8b (local) | 84% | 94% | 24/24 |
+| Claude Sonnet 5.5 | 85% | 93% | 24/24 |
+
+Same misses: "emergency-style deceleration" gets a threshold that matches nothing, and both
+pedestrian-crossing phrasings find 1 of 2 labeled events. A bigger model doesn't fix those.

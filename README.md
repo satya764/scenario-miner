@@ -316,7 +316,9 @@ is what the gate compares, so it doesn't ship.
   version that follows the path the car drives was tried (fix #86): over all 1,508 val scenarios it
   removed 2 queued-behind matches and added none, and one of the two was a labeled true match. It
   wasn't kept.
-- The LLM part was only tested with local 7-8B models.
+- A large model doesn't fix the LLM step: Claude Sonnet 5.5 on the 24 held-out phrasings scored 85%
+  precision, 93% recall, 24/24 valid, the same as qwen3:8b (84% / 94% / 24), with the same misses
+  ("emergency-style deceleration" matches nothing). What's left is in the blocks and rules.
 - Against both baselines, the shipped recipe isn't proven safe on high-speed scenes (107 in val):
   better on average, but its 3 seeds spread too widely there.
 - 1,508 val scenarios is 6% of val.

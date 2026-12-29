@@ -1,0 +1,534 @@
+{
+ "model": "claude-sonnet-5-5",
+ "prompt_hash": "4e83c7b531d27871",
+ "translations": [
+  {
+   "query_id": "ego_left_turn",
+   "phrasing": "clips where we hang a left",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "left"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_left_turn",
+   "phrasing": "the autonomous vehicle turns to the left",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "left"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_right_turn",
+   "phrasing": "our vehicle making a right-hand turn",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "right"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_right_turn",
+   "phrasing": "AV hooks a right",
+   "program": {
+    "block": "turning",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "right"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_hard_brake",
+   "phrasing": "the AV has to brake sharply",
+   "program": {
+    "block": "braking",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "min_decel": 3.0
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_hard_brake",
+   "phrasing": "emergency-style deceleration by our car",
+   "program": {
+    "block": "braking",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "min_decel": 5
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ped_crossing_ahead",
+   "phrasing": "a person walks across in front of our car",
+   "program": {
+    "block": "crossing_path",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "moving",
+     "of": {
+      "block": "objects",
+      "category": "pedestrian"
+     }
+    },
+    "max_dist": 25
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ped_crossing_ahead",
+   "phrasing": "pedestrian passes across the AV's path ahead",
+   "program": {
+    "block": "crossing_path",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "pedestrian"
+    },
+    "max_dist": 25
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "cut_in",
+   "phrasing": "someone swerves into our lane just ahead of us",
+   "program": {
+    "block": "cut_in",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "max_dist": 15
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "cut_in",
+   "phrasing": "a vehicle squeezes in ahead of the AV",
+   "program": {
+    "block": "cut_in",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "vehicle"
+    },
+    "max_dist": 25
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_lane_change",
+   "phrasing": "our car merges into an adjacent lane",
+   "program": {
+    "block": "changing_lanes",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "any"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ego_lane_change",
+   "phrasing": "the AV shifts over one lane",
+   "program": {
+    "block": "changing_lanes",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "direction": "any"
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "unprotected_left",
+   "phrasing": "left turn at a junction with cars coming toward us",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "both",
+     "a": {
+      "block": "turning",
+      "of": {
+       "block": "objects",
+       "category": "ego"
+      },
+      "direction": "left"
+     },
+     "b": {
+      "block": "at_intersection",
+      "of": {
+       "block": "objects",
+       "category": "ego"
+      }
+     }
+    },
+    "b": {
+     "block": "oncoming",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "related": {
+      "block": "objects",
+      "category": "vehicle"
+     },
+     "max_dist": 40
+    }
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "unprotected_left",
+   "phrasing": "AV turns left in an intersection facing opposing traffic",
+   "program": {
+    "block": "oncoming",
+    "of": {
+     "block": "both",
+     "a": {
+      "block": "both",
+      "a": {
+       "block": "objects",
+       "category": "ego"
+      },
+      "b": {
+       "block": "turning",
+       "of": {
+        "block": "objects",
+        "category": "ego"
+       },
+       "direction": "left"
+      }
+     },
+     "b": {
+      "block": "at_intersection",
+      "of": {
+       "block": "objects",
+       "category": "ego"
+      }
+     }
+    },
+    "related": {
+     "block": "moving",
+     "of": {
+      "block": "objects",
+      "category": "vehicle"
+     }
+    },
+    "max_dist": 40
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "jaywalking",
+   "phrasing": "a pedestrian crossing mid-block, not at a crosswalk",
+   "program": {
+    "block": "excluding",
+    "of": {
+     "block": "in_traffic_lane",
+     "of": {
+      "block": "moving",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      },
+      "min_speed": 0.5
+     },
+     "max_dist": 1.5
+    },
+    "remove": {
+     "block": "in_crosswalk",
+     "of": {
+      "block": "objects",
+      "category": "pedestrian"
+     }
+    }
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "jaywalking",
+   "phrasing": "person walking on the roadway where there is no crosswalk",
+   "program": {
+    "block": "excluding",
+    "of": {
+     "block": "on_road",
+     "of": {
+      "block": "moving",
+      "of": {
+       "block": "objects",
+       "category": "pedestrian"
+      }
+     },
+     "margin": 1.5
+    },
+    "remove": {
+     "block": "in_crosswalk",
+     "of": {
+      "block": "objects",
+      "category": "pedestrian"
+     }
+    }
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "queued_behind_stopped",
+   "phrasing": "we sit still for 2+ seconds with a stopped car right ahead of us",
+   "program": {
+    "block": "for_at_least",
+    "of": {
+     "block": "in_front_of",
+     "of": {
+      "block": "stationary",
+      "of": {
+       "block": "objects",
+       "category": "ego"
+      }
+     },
+     "related": {
+      "block": "stationary",
+      "of": {
+       "block": "objects",
+       "category": "vehicle"
+      }
+     },
+     "max_dist": 20,
+     "lateral": 2.0
+    },
+    "seconds": 2
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "queued_behind_stopped",
+   "phrasing": "the AV is waiting in line behind a halted vehicle",
+   "program": {
+    "block": "both",
+    "a": {
+     "block": "stationary",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     }
+    },
+    "b": {
+     "block": "in_front_of",
+     "of": {
+      "block": "objects",
+      "category": "ego"
+     },
+     "related": {
+      "block": "stationary",
+      "of": {
+       "block": "objects",
+       "category": "vehicle"
+      }
+     },
+     "max_dist": 15,
+     "lateral": 2.0
+    }
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "cyclist_near",
+   "phrasing": "a bicycle passes within 5 m of our car",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "moving",
+     "of": {
+      "block": "objects",
+      "category": "cyclist"
+     },
+     "min_speed": 0.5
+    },
+    "max_dist": 5
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "cyclist_near",
+   "phrasing": "cyclist less than five metres from the AV",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "cyclist"
+    },
+    "related": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "max_dist": 5
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "bus_near",
+   "phrasing": "a bus within ten metres of the AV",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "bus"
+    },
+    "max_dist": 10
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "bus_near",
+   "phrasing": "our car is under 10 m from a bus",
+   "program": {
+    "block": "near",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "objects",
+     "category": "bus"
+    },
+    "max_dist": 10
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ped_in_crosswalk_ahead",
+   "phrasing": "someone in the crosswalk in front of us",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "in_crosswalk",
+     "of": {
+      "block": "objects",
+      "category": "pedestrian"
+     }
+    },
+    "max_dist": 20,
+    "lateral": 3.0
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  },
+  {
+   "query_id": "ped_in_crosswalk_ahead",
+   "phrasing": "a pedestrian on the crossing ahead of the AV",
+   "program": {
+    "block": "in_front_of",
+    "of": {
+     "block": "objects",
+     "category": "ego"
+    },
+    "related": {
+     "block": "in_crosswalk",
+     "of": {
+      "block": "objects",
+      "category": "pedestrian"
+     }
+    },
+    "max_dist": 30,
+    "lateral": 3.0
+   },
+   "error": null,
+   "unsupported": null,
+   "attempts": 1
+  }
+ ]
+}
