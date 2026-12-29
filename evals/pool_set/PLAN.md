@@ -52,3 +52,17 @@ after that is scored on val again, and this set stops counting as held out.
   scoring: Satya chose to label every clip. The original rule above applies; the 122-clip file is
   kept only as a record of the option B pick. Agreement and kappa now come from every clip where
   both gave yes or no.
+- 2026-12-29: Satya labeled all 250 (median 13.8 s on a clip). Before adjudication: he said yes to 6
+  of 9 unmatched hard-brake clips, whose measured peak braking is 0.2-2.0 m/s² (every matched one is
+  3.0-4.6), and to 4 unmatched queued clips where the AV stopped for under 2 s or had no stopped
+  car within 40 m ahead. Braking force and a 2-second stop can't be judged by eye, so the
+  adjudication clips for those two questions show the measured peak braking or longest stop next
+  to the question. Added after seeing the labels, for that reason; the other 8 questions get no
+  extra information.
+- 2026-12-29: no adjudication round. Satya had already spent 1-2 hours on the 250 and declined a
+  second pass, so the rule changed (after seeing the labels; this is the reason, not the numbers):
+  the final label is Satya's, from moving clips. Claude's still-sheet labels are reported only as a
+  second labeler. Clips Satya marked unsure are not scored, and the worst case (all of them wrong)
+  is reported next to each number. For the two questions with numbers in them (hard braking,
+  queued 2 s), the misses he marked are also checked against the measured peak braking and stop
+  length, and both counts are shown; the measurement never overrides his label.

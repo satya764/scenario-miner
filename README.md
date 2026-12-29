@@ -23,8 +23,8 @@ something are said plainly. Things went wrong along the way, and those are writt
 | | |
 |---|---|
 | Data | 1,508 val scenarios (6% of val), 6,340 train, 6,245 more train as a mining pool |
-| Search precision, held out | **87%** (40 of 46 matched clips, 95% CI 74-94%). Small sample; a larger one is in progress |
-| Labels | Claude labeled blind; I re-checked 40 blind: **75%** agreement (30/40), 81% on the 32 questions that weren't ambiguous |
+| Search precision, unseen scenarios | **94%** (132 of 140 matched clips, 95% CI 89-97%), labeled by me from moving clips. Recall: misses found for lane change, cut-in and jaywalking |
+| Labels | 250 clips labeled by me and, separately, by Claude: **84%** agreement where both answered (kappa 0.69) |
 | LLM question to program | qwen3:8b, 24 held-out phrasings: recall 94%, precision 84%, 24/24 valid. Says "can't answer" to only 8 of 20 unanswerable questions |
 | Prediction | shipped model 8.76 m final error at 6 s, against constant velocity's 13.25 m (-34%). Behind the 2021 LSTM baseline (see below) |
 | Release gate | on 6 identically trained models: single-model comparisons blocked 3 of 12 pairs by chance; seed groups blocked 0 of 10 |
@@ -69,8 +69,7 @@ not 6), and use direction of travel instead of the heading field, which jumps on
   is settled in `evals/adjudication.md`. 41 of the 376 clips Claude labeled were "unsure" and are
   not scored; if the 8 unsure held-out matches were all wrong, held-out precision would be 74%.
 - **Known weakness of this audit:** my answers came quickly (median 6 s per 11 s clip), and Claude
-  labeled from still plots while I watched moving clips. A slower audit of 100 clips, from the same
-  moving clips for both, is the next step.
+  labeled from still plots while I watched moving clips. Held-out set 2, below, redoes this properly.
 
 Held out (`scenario-miner evaluate data/val --labels evals/labels_final_holdout.jsonl`):
 
@@ -88,9 +87,41 @@ rough. Two rule fixes came after the first held-out pass: jaywalking now needs t
 within 1.5 m of a car or bus lane's centre line, which leaves out parking lots (matches 330 to 238);
 pedestrian-crossing now needs the pedestrian to actually go from one side of the path to the other.
 
-**Recall isn't claimed.** The sample has about 12 matched clips per 8 unmatched, while the data has
-about 20 unmatched per match, so recall on the sample overstates real recall. 1 of 34 random
-unmatched held-out clips had the event (95% CI: at most 15% of unmatched clips do).
+Recall on this sample isn't claimed: it has about 12 matched clips per 8 unmatched, while the data
+has about 20 unmatched per match. 1 of 34 random unmatched held-out clips had the event.
+
+### Held-out set 2: 250 clips from unseen scenarios, labeled by a person from moving clips
+
+`evals/pool_set/` (plan and scoring script written before any label; every change to the plan is
+logged there with its reason). The 6,245 pool scenarios were never used to write or tune a search
+rule. Per question, 15 clips the rule matched and 10 random ones it didn't, shuffled, nothing
+highlighted. I labeled all 250 from the moving clips (the tool won't take an answer before the clip
+has played once; median 13.8 s per clip). Claude labeled the same 250 blind from still plots; it
+was unsure on 72, mostly cut-ins, jaywalking and lane changes, which stills don't show well. My
+labels are final; Claude's are a second opinion. On the 163 clips we both answered yes or no, we
+agree on 137 (84%, kappa 0.69), and 25 of the 26 disagreements are Claude "no", me "yes".
+
+**Precision: 132 of 140 matched clips are right, 94% (95% CI 89-97%).** 10 matched clips I marked
+unsure are left out; if all were wrong it would be 88%.
+
+| question | precision | misses in random unmatched clips |
+|---|---|---|
+| left turn / right turn | 14/14 / 14/14 | 0 of 10 / 0 of 10 |
+| left turn across oncoming traffic | 15/15 | 0 of 7 (I marked 2 more, but in one the AV never moves and in the other it turns right) |
+| lane change | 15/15 | **2 of 8** |
+| cut-in | 13/14 | **2 of 7** |
+| queued behind a stopped car | 14/14 | 3 of 7 (plus 1 where the AV never stops): stops of 1.2 and 1.9 s, under the 2 s asked, and a 10 s stop with no stopped car within 40 m ahead |
+| hard brake | 12/14 | 6 of 9 as labeled, but their measured peak braking is 0.2-2.0 m/s²; every match is 3.0-4.6 |
+| pedestrian in crosswalk ahead / crosses ahead | 12/13 / 12/14 | 0 of 9 / 0 of 8 |
+| jaywalking | 11/13 | **2 of 10** |
+
+**What this says about recall.** Turns and the two pedestrian questions missed nothing in 7-10
+random clips each. Lane change, cut-in and jaywalking each missed 2. Scaled up to the whole pool,
+that would mean those rules find well under half of the real events (cut-in maybe only a few
+percent), but 2 misses in 7-10 clips is far too few to put a number on, so I don't. Braking and
+queueing "misses" are mostly my eye against the question's own numbers. So: precision holds on
+unseen data; recall is the open problem, and it's worst for cut-ins and lane changes.
+
 
 ## 3. Plain English to a program, with a local LLM
 
@@ -227,7 +258,8 @@ is what the gate compares, so it doesn't ship.
 
 ## Known limits
 
-- Search recall isn't measured, and held-out precision rests on 46 clips.
+- Search recall is only roughly known: lane change, cut-in and jaywalking miss events, and 7-10 random
+  clips per question can't say how many. One person labeled set 2.
 - One person audited 40 labels, quickly. A second labeler and a slower 100-clip audit are next.
 - "Unprotected left" can't be known: there's no traffic-light state, so it means a left turn with
   oncoming traffic present.

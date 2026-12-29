@@ -17,6 +17,7 @@ from pathlib import Path
 
 DIR = Path("evals/pool_set")
 ITEMS = Path("labeling/pool_items.json")
+PERSON_FINAL = True
 
 
 def latest(path: Path) -> dict[tuple[str, str], str]:
@@ -68,7 +69,9 @@ def main() -> int:
     adjudicated = latest(DIR / "labels_adjudicated.jsonl")
     final: dict[tuple[str, str], str] = {}
     disputed = []
-    for it in items:
+    if PERSON_FINAL:  # PLAN.md log, 2026-12-29: no adjudication round, the person's label is final
+        final = {k: v for k, v in person.items() if v != "unsure"}
+    for it in [] if PERSON_FINAL else items:
         k = (it["query_id"], it["scenario_id"])
         a, b = claude.get(k), person.get(k)
         if a is None:

@@ -162,10 +162,12 @@
 <section class="wrap band cols">
   <div>
     <h2>How often a match is right</h2>
-    <span class="big">87%<small> on held-out clips</small></span>
-    <p>Of 46 matches in held-out scenarios, 40 really contain the event (95% CI 74&ndash;94%). That's a small sample, and a larger one is in progress.
-      Claude labeled each clip without seeing what was matched; I re-checked 40 at random, also blind: 75% agreement (81% on the 32 that weren't ambiguous, kappa 0.57).</p>
-    <p class="small">Recall isn't claimed: the labeled sample over-represents matches. 1 of 34 random unmatched held-out clips had the event (at most 15% of unmatched clips, 95% CI).</p>
+    <span class="big">94%<small> on unseen scenarios</small></span>
+    <p>Of 140 matches in 6,245 scenarios the rules were never tuned on, 132 really contain the event (95% CI 89&ndash;97%).
+      I labeled all 250 clips from the moving replays, without knowing which were matches; Claude labeled them separately from still plots,
+      and where both of us answered we agree on 84% (kappa 0.69).</p>
+    <p class="small">Recall is the weak side: in random unmatched clips, lane change, cut-in and jaywalking each missed 2 of 7&ndash;10.
+      Turns and pedestrian questions missed none.</p>
   </div>
   <div>
     <h2>Plain English to a checked program</h2>

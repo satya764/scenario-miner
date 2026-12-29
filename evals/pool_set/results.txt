@@ -1,0 +1,64 @@
+
+queued_behind_stopped: 843 of 6245 pool scenarios matched; labeled 15 matched, 10 unmatched
+  precision claude       67% (4/6, 95% CI 30%-90%), unsure 9, unlabeled 0
+  precision person      100% (14/14, 95% CI 78%-100%), unsure 1, unlabeled 0
+  precision final       100% (14/14, 95% CI 78%-100%), unsure 0, unlabeled 1
+  misses    4 of 8 unmatched clips have the event; estimated recall over the pool 24% (rough range 13%-42%)
+
+ego_lane_change: 248 of 6245 pool scenarios matched; labeled 15 matched, 10 unmatched
+  precision claude       43% (3/7, 95% CI 16%-75%), unsure 8, unlabeled 0
+  precision person      100% (15/15, 95% CI 80%-100%), unsure 0, unlabeled 0
+  precision final       100% (15/15, 95% CI 80%-100%), unsure 0, unlabeled 0
+  misses    2 of 8 unmatched clips have the event; estimated recall over the pool 14% (rough range 5%-37%)
+
+cut_in: 41 of 6245 pool scenarios matched; labeled 15 matched, 10 unmatched
+  precision claude        0% (0/3, 95% CI 0%-56%), unsure 12, unlabeled 0
+  precision person       93% (13/14, 95% CI 69%-99%), unsure 1, unlabeled 0
+  precision final        93% (13/14, 95% CI 69%-99%), unsure 0, unlabeled 1
+  misses    2 of 7 unmatched clips have the event; estimated recall over the pool 2% (rough range 1%-7%)
+
+ego_right_turn: 309 of 6245 pool scenarios matched; labeled 15 matched, 10 unmatched
+  precision claude       93% (14/15, 95% CI 70%-99%), unsure 0, unlabeled 0
+  precision person      100% (14/14, 95% CI 78%-100%), unsure 1, unlabeled 0
+  precision final       100% (14/14, 95% CI 78%-100%), unsure 0, unlabeled 1
+  misses    0 of 10 unmatched clips have the event; estimated recall over the pool 100% (rough range 13%-100%)
+
+ped_in_crosswalk_ahead: 228 of 6245 pool scenarios matched; labeled 15 matched, 10 unmatched
+  precision claude       90% (9/10, 95% CI 60%-98%), unsure 5, unlabeled 0
+  precision person       92% (12/13, 95% CI 67%-99%), unsure 2, unlabeled 0
+  precision final        92% (12/13, 95% CI 67%-99%), unsure 0, unlabeled 2
+  misses    0 of 9 unmatched clips have the event; estimated recall over the pool 100% (rough range 8%-100%)
+
+ped_crossing_ahead: 117 of 6245 pool scenarios matched; labeled 15 matched, 10 unmatched
+  precision claude      100% (13/13, 95% CI 77%-100%), unsure 2, unlabeled 0
+  precision person       86% (12/14, 95% CI 60%-96%), unsure 1, unlabeled 0
+  precision final        86% (12/14, 95% CI 60%-96%), unsure 0, unlabeled 1
+  misses    0 of 8 unmatched clips have the event; estimated recall over the pool 100% (rough range 3%-100%)
+
+unprotected_left: 44 of 6245 pool scenarios matched; labeled 15 matched, 10 unmatched
+  precision claude      100% (7/7, 95% CI 65%-100%), unsure 8, unlabeled 0
+  precision person      100% (15/15, 95% CI 80%-100%), unsure 0, unlabeled 0
+  precision final       100% (15/15, 95% CI 80%-100%), unsure 0, unlabeled 0
+  misses    2 of 9 unmatched clips have the event; estimated recall over the pool 3% (rough range 1%-10%)
+
+ego_left_turn: 266 of 6245 pool scenarios matched; labeled 15 matched, 10 unmatched
+  precision claude       92% (12/13, 95% CI 67%-99%), unsure 2, unlabeled 0
+  precision person      100% (14/14, 95% CI 78%-100%), unsure 1, unlabeled 0
+  precision final       100% (14/14, 95% CI 78%-100%), unsure 0, unlabeled 1
+  misses    0 of 10 unmatched clips have the event; estimated recall over the pool 100% (rough range 11%-100%)
+
+jaywalking: 1048 of 6245 pool scenarios matched; labeled 15 matched, 10 unmatched
+  precision claude       50% (1/2, 95% CI 9%-91%), unsure 13, unlabeled 0
+  precision person       85% (11/13, 95% CI 58%-96%), unsure 2, unlabeled 0
+  precision final        85% (11/13, 95% CI 58%-96%), unsure 0, unlabeled 2
+  misses    2 of 10 unmatched clips have the event; estimated recall over the pool 46% (rough range 19%-77%)
+
+ego_hard_brake: 100 of 6245 pool scenarios matched; labeled 15 matched, 10 unmatched
+  precision claude       82% (9/11, 95% CI 52%-95%), unsure 4, unlabeled 0
+  precision person       86% (12/14, 95% CI 60%-96%), unsure 1, unlabeled 0
+  precision final        86% (12/14, 95% CI 60%-96%), unsure 0, unlabeled 1
+  misses    6 of 9 unmatched clips have the event; estimated recall over the pool 2% (rough range 1%-4%)
+
+overall final precision 132/140 (95% CI 89%-97%); misses 18 of 88 unmatched
+claude vs person: 250 clips both labeled, agree 58%, kappa 0.69 (unsure pairs left out of kappa)
+0 clips to adjudicate (0 done)
