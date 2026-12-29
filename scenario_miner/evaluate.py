@@ -1,4 +1,4 @@
-"""Score programs against the hand labels.
+"""Score programs against the audited labels (Claude-labeled blind, a sample re-checked by a person).
 
 The labelled set has, per question, clips the reference program matched and clips it didn't,
 all labelled blind. For any program (the reference, or one an LLM wrote) we run it on those
@@ -17,8 +17,8 @@ miss there stands for many in the full set. "unsure" labels are left out of both
 from __future__ import annotations
 
 import argparse
-import math
 import json
+import math
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,7 +30,7 @@ from .program import ProgramError, check, run
 EVALS = Path("evals")
 
 
-FINAL_LABELS = ["labels_final_dev.jsonl", "labels_final_holdout.jsonl", "labels_measured.jsonl"]
+FINAL_LABELS = ["labels_final_dev.jsonl", "labels_dev_overlap.jsonl", "labels_final_holdout.jsonl", "labels_measured.jsonl"]
 
 
 def load_labels(path: Path = EVALS / "labels.jsonl") -> dict[tuple[str, str], str]:
@@ -102,12 +102,19 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float] | None:
     return max(0.0, c - h), min(1.0, c + h)
 
 
+# Their labels are the same distance measurement as the rule, so they would score 100% by
+# construction. They are shown per question but kept out of every overall number.
+MEASURED = {"cyclist_near", "bus_near"}
+
+
 def totals(scores: list[Score]) -> dict:
+    valid, programs = sum(s.valid_program for s in scores), len(scores)
+    scores = [s for s in scores if s.query_id not in MEASURED]
     tp, fp, fn, tn = (sum(getattr(s, k) for s in scores) for k in ("tp", "fp", "fn", "tn"))
     return {"precision": tp / (tp + fp) if tp + fp else None, "precision_ci": wilson(tp, tp + fp),
             "recall": tp / (tp + fn) if tp + fn else None,
             "missed": fn, "unmatched": fn + tn, "missed_ci": wilson(fn, fn + tn),
-            "valid_programs": sum(s.valid_program for s in scores), "programs": len(scores)}
+            "valid_programs": valid, "programs": programs}
 
 
 def table(scores: list[Score]) -> str:
@@ -115,10 +122,11 @@ def table(scores: list[Score]) -> str:
     lines = [f"{'question':26s} {'phrasing':48s} {'prec':>5s} {'recall':>6s}  tp fp fn tn"]
     for s in scores:
         lines.append(f"{s.query_id:26s} {s.phrasing[:48]:48s} {f(s.precision)} {f(s.recall):>6s}  "
-                     f"{s.tp:2d} {s.fp:2d} {s.fn:2d} {s.tn:2d}" + ("" if s.valid_program else "  (no valid program)"))
+                     f"{s.tp:2d} {s.fp:2d} {s.fn:2d} {s.tn:2d}" + ("" if s.valid_program else "  (no valid program)")
+                     + ("  (measured, not in totals)" if s.query_id in MEASURED else ""))
     t = totals(scores)
     ci = t["precision_ci"]
-    lines.append(f"overall: precision {f(t['precision'])}, recall {f(t['recall'])}, "
+    lines.append(f"overall (judged questions only): precision {f(t['precision'])}, recall {f(t['recall'])}, "
                  f"valid programs {t['valid_programs']}/{t['programs']}")
     if ci:
         lines.append(f"  precision 95% CI {ci[0]:.0%}-{ci[1]:.0%} over {sum(s.tp + s.fp for s in scores)} matched clips")
@@ -139,6 +147,8 @@ def main(argv: list[str]) -> int:
                     help="translate evals/paraphrases_holdout.json instead of the queries' own phrasings")
     ap.add_argument("--min-precision", type=float, default=None)
     ap.add_argument("--min-recall", type=float, default=None)
+    ap.add_argument("--check-prompt", action="store_true",
+                    help="with --runs: fail if the prompt changed since the run was recorded")
     ap.add_argument("--labels", default=",".join(str(EVALS / f) for f in FINAL_LABELS),
                     help="labels file(s), JSONL, comma separated; later files win on the same clip")
     a = ap.parse_args(argv)
@@ -155,21 +165,31 @@ def main(argv: list[str]) -> int:
     else:
         if a.runs:
             runs = json.loads(Path(a.runs).read_text())
+            if a.check_prompt:
+                from .search import prompt_hash
+                if runs.get("prompt_hash") != prompt_hash():
+                    print(f"STALE: {a.runs} was recorded with a different prompt or model "
+                          f"({runs.get('prompt_hash')} vs {prompt_hash()} now). Re-run the LLM and save again.")
+                    return 1
         else:
-            from .search import MODEL, translate
-            runs = {"model": MODEL, "translations": []}
+            from .search import MODEL, prompt_hash, translate
+            if a.save and Path(a.save).exists():
+                sys.exit(f"{a.save} already exists. Recorded runs are kept as history: save under a new name.")
+            runs = {"model": MODEL, "prompt_hash": prompt_hash(), "translations": []}
             held = json.loads((EVALS / "paraphrases_holdout.json").read_text()) if a.holdout else None
             for q in queries:
                 for text in (held[q["id"]] if held else [q["text"], *q["paraphrases"]]):
-                    t = translate(text)
-                    runs["translations"].append({"query_id": q["id"], "phrasing": text, "program": t.program,
-                                                 "error": t.error, "attempts": len(t.attempts)})
-                    print(f"  {'ok ' if t.program else 'ERR'} {text}", file=sys.stderr)
+                    tr = translate(text)
+                    runs["translations"].append({"query_id": q["id"], "phrasing": text, "program": tr.program,
+                                                 "error": tr.error, "unsupported": tr.unsupported,
+                                                 "attempts": len(tr.attempts)})
+                    why = "" if tr.program else f"  ({tr.unsupported or tr.error})"
+                    print(f"  {'ok ' if tr.program else 'ERR'} {text}{why}", file=sys.stderr)
             if a.save:
                 Path(a.save).parent.mkdir(parents=True, exist_ok=True)
                 Path(a.save).write_text(json.dumps(runs, indent=1))
-        for t in runs["translations"]:
-            scores.append(score_program(t["program"], t["query_id"], t["phrasing"], labels, root, cache))
+        for row in runs["translations"]:
+            scores.append(score_program(row["program"], row["query_id"], row["phrasing"], labels, root, cache))
     print(table(scores))
     t = totals(scores)
     failed = (a.min_precision is not None and (t["precision"] or 0) < a.min_precision) or \

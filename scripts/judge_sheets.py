@@ -33,7 +33,8 @@ def panel(ax, s, label):
     ax.set_xlim(c[0] - half, c[0] + half)
     ax.set_ylim(c[1] - half, c[1] + half)
     ax.set_aspect("equal")
-    ax.set_xticks([]); ax.set_yticks([])
+    ax.set_xticks([])
+    ax.set_yticks([])
     for a in s.drivable_areas:
         ax.add_patch(Polygon(a, closed=True, fc="#eef0f2", ec="none", zorder=0))
     for cw in s.crosswalks:
@@ -64,7 +65,8 @@ def panel(ax, s, label):
     ins = ax.inset_axes([0.62, 0.02, 0.36, 0.2])
     sp = e.speed.copy()
     ins.plot(t[:TRUSTED_VELOCITY_END] / HZ, sp[:TRUSTED_VELOCITY_END], color="#1f5fbf", lw=1.2)
-    ins.set_xlim(0, 11); ins.set_ylim(0, max(5, np.nanmax(sp) * 1.15))
+    ins.set_xlim(0, 11)
+    ins.set_ylim(0, max(5, np.nanmax(sp) * 1.15))
     ins.tick_params(labelsize=6, length=2)
     ins.set_title("AV speed m/s", fontsize=6, pad=1)
     ins.patch.set_alpha(0.85)
