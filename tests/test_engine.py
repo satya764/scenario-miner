@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from scenario_miner.engine import ALL, AGENT_SLICES, NAMES, _for_every_agent, weakest
+from scenario_miner.engine import AGENT_SLICES, ALL, NAMES, _for_every_agent, weakest
 
 pytest.importorskip("sklearn")
 
@@ -37,6 +37,7 @@ def test_train_weights_mined_agents_and_leaves_out_selection_scenarios(tmp_path,
         seen["n"], seen["w"] = len(X), sample_weight
         return {"epochs": 1, "best_val_r2": 0.0}
     monkeypatch.setattr(eng, "fit", fake_fit)
+    monkeypatch.setattr(eng, "save", lambda model, path: None)
     eng.train(str(tmp_path / "d.npz"), str(tmp_path / "m.pkl"), ["turning_right"], 3.0, 0, str(tmp_path / "held.txt"))
     assert seen["n"] == 200
     assert (seen["w"][:30] == 3.0).all() and (seen["w"][30:] == 1.0).all()

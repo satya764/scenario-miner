@@ -8,7 +8,10 @@
 
     python -m scenario_miner.engine weakest out/gate_v1.json learned_mlp
     python -m scenario_miner.engine build data/train out/train_set.npz
-    python -m scenario_miner.engine train out/train_set.npz models/mlp_v2.pkl --upweight turning_right --factor 3
+    python -m scenario_miner.engine build data/pool out/pool_set.npz
+    python -m scenario_miner.engine mine out/pool_set.npz turning_right evals/engine/round3_mined.txt
+    python -m scenario_miner.engine merge out/train_set.npz out/pool_set.npz evals/engine/round3_mined.txt out/D.npz
+    python -m scenario_miner.engine train out/D.npz models/mlp_mined_s0.npz --seed 0
 
 Tagging uses the agent's own future (steps 50-109), the same window the gate slices on, so
 "mined left turns" means "agents that go on to turn left", which the model must learn to predict
@@ -20,7 +23,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import pickle
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -30,7 +32,7 @@ import numpy as np
 from .data import OBSERVED_STEPS, load_scenario, scenario_dirs
 from .functions import Context
 from .gate import SLICES
-from .learned import examples, fit
+from .learned import examples, fit, save
 from .program import _eval
 
 ALL = {"block": "either", "a": {"block": "objects", "category": "any_road_user"},
@@ -58,6 +60,8 @@ def weakest(results: list[dict], model: str, min_n: int = 20) -> tuple[str, floa
         rows = [r["errors"][model]["fde"] for r in results if name in r["tags"]]
         if len(rows) >= min_n and (best is None or np.mean(rows) > best[1]):
             best = (name, float(np.mean(rows)), overall)
+    if best is None:
+        raise ValueError(f"no slice has {min_n} or more scenarios")
     return best
 
 
@@ -83,13 +87,42 @@ def build(root: str, out: str):
             S += sid
             if n % 500 == 0:
                 print(f"  {n}/{len(dirs)} scenarios, {len(X)} agents", file=sys.stderr)
-    X, Y, T = np.array(X, np.float32), np.array(Y, np.float32), np.array(T, bool)
+    Xa, Ya, Ta = np.array(X, np.float32), np.array(Y, np.float32), np.array(T, bool)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(out, X=X, Y=Y, tags=T, names=np.array(NAMES), n_scenarios=len(dirs),
+    np.savez_compressed(out, X=Xa, Y=Ya, tags=Ta, names=np.array(NAMES), n_scenarios=len(dirs),
                         scenario=np.array(S))
-    print(f"{len(X)} agents from {len(dirs)} scenarios -> {out}")
+    print(f"{len(Xa)} agents from {len(dirs)} scenarios -> {out}")
     for k, name in enumerate(NAMES):
-        print(f"  {name:18s} {int(T[:, k].sum()):6d} agents ({T[:, k].mean():.1%})")
+        print(f"  {name:18s} {int(Ta[:, k].sum()):6d} agents ({Ta[:, k].mean():.1%})")
+
+
+def mine(pool: str, slice_name: str, out: str, random_like: str | None = None, seed: int = 2026) -> list[str]:
+    """Scenario ids in the pool where some agent's future falls in the slice. With random_like,
+    also write the same number of pool scenarios picked at random: the control for 'more data'."""
+    import random
+    d = np.load(pool)
+    names = list(d["names"])
+    hit = d["tags"][:, names.index(slice_name)]
+    ids = sorted(set(d["scenario"][hit]))
+    Path(out).write_text("\n".join(ids) + "\n")
+    print(f"{len(ids)} of {len(set(d['scenario']))} pool scenarios have an agent that goes on to {slice_name} -> {out}")
+    if random_like:
+        rnd = sorted(random.Random(seed).sample(sorted(set(d["scenario"])), len(ids)))
+        Path(random_like).write_text("\n".join(rnd) + "\n")
+        print(f"{len(rnd)} random pool scenarios -> {random_like}")
+    return ids
+
+
+def merge(base: str, pool: str, ids_file: str, out: str):
+    """Training set = every base example + the pool examples from the listed scenarios."""
+    b, p = np.load(base), np.load(pool)
+    ids = Path(ids_file).read_text().split()
+    m = np.isin(p["scenario"], ids)
+    S = np.concatenate([b["scenario"], p["scenario"][m]])
+    np.savez_compressed(out, X=np.concatenate([b["X"], p["X"][m]]), Y=np.concatenate([b["Y"], p["Y"][m]]),
+                        tags=np.concatenate([b["tags"], p["tags"][m]]), names=b["names"],
+                        n_scenarios=len(set(S)), scenario=S)
+    print(f"{len(S)} agents from {len(set(S))} scenarios -> {out}")
 
 
 def train(dataset: str, out: str, upweight: list[str] | None = None, factor: float = 3.0, seed: int = 0,
@@ -100,7 +133,10 @@ def train(dataset: str, out: str, upweight: list[str] | None = None, factor: flo
         held = set(Path(exclude).read_text().split())
         keep = ~np.isin(d["scenario"], list(held))
         X, Y, T = X[keep], Y[keep], T[keep]
+        n_scen = len(set(d["scenario"][keep]))
         print(f"left out {len(held)} scenarios ({int((~keep).sum())} agents) for model selection")
+    else:
+        n_scen = len(set(d["scenario"])) if "scenario" in d else int(d["n_scenarios"])
     w = np.ones(len(X))
     for name in upweight or []:
         mined = T[:, names.index(name)]
@@ -109,11 +145,10 @@ def train(dataset: str, out: str, upweight: list[str] | None = None, factor: flo
     model = fit(X, Y, seed=seed, sample_weight=w)
     import sklearn
 
-    model.update(n_scenarios=int(d["n_scenarios"]), trained_on=str(dataset), upweight=upweight,
+    model.update(n_scenarios=n_scen, trained_on=str(dataset), upweight=",".join(upweight or []),
                  factor=factor if upweight else 1.0, seed=seed, sklearn_version=sklearn.__version__)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "wb") as f:
-        pickle.dump(model, f)
+    save(model, out)
     print(f"trained on {len(X)} agents, {model['epochs']} epochs, held-back R^2 {model['best_val_r2']:.3f} -> {out}")
 
 
@@ -126,6 +161,16 @@ def main(argv=None):
     b = sub.add_parser("build")
     b.add_argument("root")
     b.add_argument("out")
+    m = sub.add_parser("mine")
+    m.add_argument("pool")
+    m.add_argument("slice", choices=NAMES)
+    m.add_argument("out")
+    m.add_argument("--random-like", help="also write the same number of random pool scenarios here")
+    g = sub.add_parser("merge")
+    g.add_argument("base")
+    g.add_argument("pool")
+    g.add_argument("ids")
+    g.add_argument("out")
     t = sub.add_parser("train")
     t.add_argument("dataset")
     t.add_argument("out")
@@ -140,6 +185,10 @@ def main(argv=None):
         print(f"weakest slice for {a.model}: {name} ({err:.2f} m vs {overall:.2f} m overall)")
     elif a.cmd == "build":
         build(a.root, a.out)
+    elif a.cmd == "mine":
+        mine(a.pool, a.slice, a.out, a.random_like)
+    elif a.cmd == "merge":
+        merge(a.base, a.pool, a.ids, a.out)
     else:
         train(a.dataset, a.out, a.upweight, a.factor, a.seed, a.exclude)
 

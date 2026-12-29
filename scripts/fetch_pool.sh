@@ -10,3 +10,4 @@ for p in 08 09 0a 0b 0c 0d 0e 0f; do
 done
 n=$(find "$DEST" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
 echo "$n scenarios in $DEST"
+if [ "$n" != "6245" ]; then echo "expected 6245 scenarios" >&2; exit 1; fi

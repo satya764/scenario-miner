@@ -55,7 +55,10 @@ pairs** (3/6 on the selection scenarios, 4/6 on val). Its 95% interval covers wh
 were sampled, not retraining noise, and retraining alone moves single slices by up to 9%.
 
 Fix, fixed now: gate seed *groups*. Each side is several seeds of one recipe; each scenario's
-error is averaged over its seeds, and the bootstrap resamples both scenarios and seeds. Before it
+error is averaged over its seeds. (Correction, written later: the version actually run first
+resampled seeds in a bootstrap, which underestimates spread with 3 seeds, and still blocked the
+control against itself once. It was replaced before use on D by a formula: scenario variance plus
+the spread of per-seed means, with a t value for seeds-2 degrees of freedom. That is in gate.py.) Before it
 is used on D it must pass an A/A check: control seeds {0,1,2} vs {3,4,5}, on the selection
 scenarios and on val. Then D {0,1,2} vs E {0,1,2} on the selection scenarios decides; if it
 passes, D and E are retrained on all 6,340 + their pool scenarios and checked on val once.
@@ -86,3 +89,60 @@ Gate: PASSED, no slice worse. Against the control with no pool data: right turns
 [-2.02, -0.04], all -1.6%. The braking gain seen on the selection scenarios did not hold up on
 val; the right-turn gain did. Shipped: models/mlp.pkl = D seed 0 (the earlier model is
 models/mlp_v1.pkl). Full per-scenario results: final_val_results.json.
+
+# Round 4 plan, written 2026-12-28 before any round-4 result
+
+The gate was made stricter (fixes #26, #30, #67, #69, #70): three answers (regression, not proven,
+ok), decided on final and average error, Holm-corrected, three new slices (high speed, cyclist
+nearby, bus nearby). Re-scored with it, round 3's D vs E is **NOT PROVEN SAFE** on left turns,
+lane changes, high speed and cyclist nearby, so by the gate's own rule D should not have shipped.
+The shipped model goes back to mlp_v1.pkl.
+
+Round 4 tests a new recipe, `multipath` (6 paths with probabilities, 5 s history, 5 nearest
+agents, every lane branch, bike lanes for cyclists, winner-takes-all loss, early stopping split
+by scenario), trained on train + pool (12,585 scenarios) and judged on its most likely path.
+
+- Model choice on the same 1,000 held-back train scenarios (select_scenarios.txt), never val.
+- Decision rule: multipath x3 seeds vs the control recipe x3 seeds (control_s0-2). It ships only
+  if the gate says PASSED on the selection scenarios. If it does, it is retrained with those
+  scenarios added back and checked on val once, and that result is reported whatever it says.
+- Ablations (one seed each, selection scenarios only): drop lanes, neighbours, type, or history
+  beyond 2 s.
+
+## Round 4 result (selection scenarios, 889 with a vehicle focal track)
+
+multipath x3 vs the control recipe x3 (A_s0-2, which never saw these scenarios): **BLOCKED**.
+Its most likely path is 15.4% worse overall (9.14 m vs 7.92 m), 28% worse when accelerating.
+It doesn't ship. Diagnosis on 354 of them (seed 0): with all 6 paths the best one ends 2.98 m
+from the truth (miss rate 54% at 2 m), so the paths are good, but the path it ranks first is the
+closest only 27% of the time. The probability head is weak, and the gate judges one path.
+
+# Round 5 plan, written before any round-5 result
+
+Same data, same split, same decision rule as round 4. Two changes, both from the diagnosis:
+the probability loss weighted 1.0 instead of 0.1, and one extra output trained with plain
+regression to the truth, which is the path the gate scores (the 6 paths stay for best-of-6).
+
+## Round 5 result
+
+Single best-guess head and a 10x probability loss: 8.26 m vs the control's 7.92 m (+4.3%), NOT
+PROVEN SAFE on every slice. Doesn't ship. Best-of-6 stays strong (see round 4 diagnosis).
+
+Ablations (seed 0, round-4 recipe, selection scenarios, best of 6 / single guess): full 3.15 /
+9.32 m; without lanes 3.92 / 10.07; without nearby agents 2.89 / 8.93; without type 3.07 / 8.93;
+without history beyond 2 s 3.10 / 9.41. Lanes help most; the nearby-agent inputs as built hurt.
+
+# Round 6 plan, written before any round-6 result. Last model round on these selection scenarios.
+
+Round 5's recipe without the nearby-agent inputs (chosen from the ablation above, which used the
+selection scenarios; that is what they are for). Same rule. If it isn't PASSED, mlp_v1 stays the
+shipped model and the multipath work is reported as what it found.
+
+## Round 6 result
+
+8.15 m vs 7.92 m (+2.8%): better on left turns (-7.1%, ok) and cyclist nearby, worse when
+accelerating (+13%) and starting from a stop (+16%); NOT PROVEN SAFE. Doesn't ship. **mlp_v1
+stays the shipped model.** Best of 6 on the selection scenarios, 3 seeds: minFDE6 3.07-3.19 m,
+miss rate 52-56%; single guess 8.12-8.18 m. The multi-path model is good at covering what might
+happen and not yet better at the single best guess, which is what the gate and the baselines
+compare. No more model rounds on these selection scenarios; a next round needs fresh ones.
