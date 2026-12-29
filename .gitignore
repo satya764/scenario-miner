@@ -12,3 +12,6 @@ models/r2/
 models/r3/
 models/final/
 *.egg-info/
+.ruff_cache/
+.mypy_cache/
+.coverage
