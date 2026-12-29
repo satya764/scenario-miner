@@ -299,3 +299,13 @@ def test_every_block_has_docs_and_typed_params():
             assert p.kind in {"selection", "number", "choice"}
             if p.kind == "number":
                 assert p.min <= p.default <= p.max, (b.name, p)
+
+
+def test_relations_can_report_which_other_track_made_the_match():
+    sc = scenario(track("AV", straight(0.0)), track("p", np.tile([[3.0, 4.0]], (NUM_STEPS, 1)), "pedestrian"),
+                  track("far", np.tile([[300.0, 4.0]], (NUM_STEPS, 1)), "pedestrian"))
+    ctx = Context(sc, partners={})
+    hit = REGISTRY["near"].run(ctx, of=obj(sc, "ego"), related=obj(sc, "pedestrian"), max_dist=5.5)
+    assert set(hit) == {"AV"}
+    assert set(t for t, m in ctx.partners.items() if m.any()) == {"p"}
+    assert (ctx.partners["p"] <= hit["AV"]).all()  # only at moments the subject matched

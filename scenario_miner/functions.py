@@ -27,6 +27,9 @@ Selection = dict[str, np.ndarray]  # track_id -> bool[NUM_STEPS]
 @dataclass
 class Context:
     scenario: Scenario
+    # When a dict, relation blocks record which related track made each subject match, so a
+    # viewer can show the other road user too (the car that cut in, not just the AV).
+    partners: dict | None = None
 
     @cached_property
     def lane_index(self) -> LaneIndex:
@@ -296,7 +299,10 @@ def _relation(ctx, of: Selection, related: Selection, test) -> Selection:
             ahead, left = to_frame(me.xy, me.heading, t[rid].xy)
             with np.errstate(invalid="ignore"):
                 hit = test(me, t[rid], ahead, left)
-            m |= np.nan_to_num(hit).astype(bool) & rmask
+            h = np.nan_to_num(hit).astype(bool) & rmask
+            m |= h
+            if ctx.partners is not None:
+                ctx.partners[rid] = ctx.partners.get(rid, _empty()) | (h & of[tid])
         return m
     return _filter(of, mask)
 
